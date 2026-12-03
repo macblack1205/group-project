@@ -1,4 +1,4 @@
-/* Askıda prototype: the app (screens, navigation, demo data) and the presenter shell. */
+/* Askıda’n prototype: the app (screens, navigation, demo data) and the presenter shell. */
 (function () {
   "use strict";
   const A = window.ASKIDA, ART = window.ART;
@@ -54,7 +54,7 @@
           { from: "me", text: "Picked it up, thank you Burak!", t: dayLabel(-4) },
         ] },
         { id: "t3", with: "team", unread: 0, msgs: [
-          { from: "them", text: "Welcome to Askıda! Kadıköy Municipality Social Support approved your account. You can now request up to " + A.TOTAL + " items a month.", t: dayLabel(-12) },
+          { from: "them", text: "Welcome to Askıda’n! Kadıköy Municipality Social Support approved your account. You can now request up to " + A.TOTAL + " items a month.", t: dayLabel(-12) },
         ] },
       ],
       notifs: [
@@ -127,7 +127,7 @@
   const R = {}, M = {};
 
   R.welcome = () => '<div class="body welcome">' +
-    '<div class="w-top"><div class="w-logo">' + ART.logo("#B67B4C") + '</div><div class="w-name">Askıda</div><p class="w-tag">Share, Support,<br>Reduce Waste.</p></div>' +
+    '<div class="w-top"><div class="w-logo">' + ART.logo("#B67B4C") + '</div><div class="w-name">Askıda’n</div><p class="w-tag">Share, Support,<br>Reduce Waste.</p></div>' +
     '<div class="w-ill">' + ART.welcome() + "</div>" +
     '<div class="w-cta"><button class="btn" data-go="login">Log In</button><button class="btn ghost" data-go="signup">Sign Up</button><button class="link" data-act="guest">Explore as a Guest ' + ic("arrow-r") + "</button></div></div>";
 
@@ -137,7 +137,7 @@
     '<label class="fld"><span>Password</span><input id="lg-pass" type="password" value="askida-demo" autocomplete="off"></label>' +
     '<button class="link small right" data-act="toast" data-msg="A reset link would be sent by SMS or email.">Forgot password?</button>' +
     '<button class="btn" data-act="login">Log In</button>' +
-    '<p class="mut center small">New to Askıda? <button class="link inline" data-go="signup">Sign up</button></p>' +
+    '<p class="mut center small">New to Askıda’n? <button class="link inline" data-go="signup">Sign up</button></p>' +
     '<div class="demo-note">' + ic("info") + "<span>Demo account: Mert Yılmaz, 21, verified student in Kadıköy.</span></div></div>";
 
   R.signup = () => {
@@ -146,7 +146,7 @@
       ["request", "heart", "Request Support", "Get items you need after a quick verification."],
       ["verify", "building", "Partner Organization", "Verify recipients and help with deliveries."],
     ];
-    return hdr("Join Askıda") + '<div class="body form-body"><p class="mut lead">Choose how you want to use Askıda. You can change this later.</p>' +
+    return hdr("Join Askıda’n") + '<div class="body form-body"><p class="mut lead">Choose how you want to use Askıda’n. You can change this later.</p>' +
       '<div class="roles">' + roles.map((r) => '<button class="role' + (ui.role === r[0] ? " on" : "") + '" data-act="role" data-role="' + r[0] + '"><span class="role-i">' + ic(r[1]) + '</span><span class="role-t"><b>' + r[2] + "</b><span>" + r[3] + '</span></span><span class="radio"></span></button>').join("") + "</div>" +
       '<label class="fld"><span>Full name</span><input id="su-name" value="Mert Yılmaz" autocomplete="off"></label>' +
       '<label class="fld"><span>Neighborhood</span><select id="su-hood">' + A.HOODS.map((h) => "<option" + (h === "Kadıköy" ? " selected" : "") + ">" + h + "</option>").join("") + "</select></label>" +
@@ -183,7 +183,7 @@
       ? '<button class="allow" data-go="limits"><span class="allow-t"><b>' + (A.TOTAL - u.total) + " of " + A.TOTAL + "</b> requests left in " + MONTH + '</span><span class="allow-a">' + u.active + "/" + A.MAX_ACTIVE + " active " + ic("chev-r") + "</span>" + bar(u.total, A.TOTAL) + "</button>"
       : '<button class="allow guest" data-go="signup"><span class="allow-t"><b>Browsing as a guest.</b> Sign up to request items.</span>' + ic("chev-r") + "</button>";
     return '<div class="body has-tab top-pad">' +
-      '<div class="brand-row"><span class="brand">' + ART.logo("#B67B4C") + "<b>Askıda</b></span>" +
+      '<div class="brand-row"><span class="brand">' + ART.logo("#B67B4C") + "<b>Askıda’n</b></span>" +
       '<button class="ib bell" data-go="notifications" aria-label="Notifications">' + ic("bell") + (unread ? '<i class="dot"></i>' : "") + "</button></div>" +
       '<button class="loc" data-act="loc">' + ic("pin") + "Istanbul, " + esc(S.hood) + ic("chev-d") + "</button>" +
       '<div class="hero"><div class="hero-track" id="heroTrack">' + slides.map((s) => '<div class="slide" data-go="' + s[2] + '"' + (s[2] === "explore" ? ' data-tab="explore"' : "") + '><p>' + s[0] + '</p><div class="slide-art">' + s[1] + "</div></div>").join("") + '</div><div class="dots" id="heroDots">' + slides.map((_, i) => "<i" + (i === 0 ? ' class="on"' : "") + "></i>").join("") + "</div></div>" +
@@ -401,10 +401,10 @@
   /* ---- Messages & chat ---- */
   const guestWall = (t) => '<div class="empty-st">' + ic("lock") + "<b>" + t + '</b><p>Create an account to message donors and track requests.</p><button class="btn" data-go="signup">Sign up</button></div>';
   R.messages = () => {
-    const body = S.guest ? guestWall("Messages are for members") : '<div class="priv-note">' + ic("lock") + "<span>Phone numbers and addresses are never shared in Askıda chats.</span></div>" +
+    const body = S.guest ? guestWall("Messages are for members") : '<div class="priv-note">' + ic("lock") + "<span>Phone numbers and addresses are never shared in Askıda’n chats.</span></div>" +
       '<div class="threads">' + S.threads.map((t) => {
         const d = who(t.with), last = t.msgs.filter((m) => !m.type).slice(-1)[0] || {}, it = t.item ? itemById(t.item) : null;
-        return '<button class="thread" data-go="chat" data-p="' + P({ t: t.id }) + '">' + avatar(t.with, "lg") + '<div class="th-b"><div class="th-top"><b>' + esc(d.name) + '</b><span class="mut small">' + esc(last.t || "") + '</span></div><span class="th-item">' + esc(it ? it.title : t.title || "Askıda") + '</span><span class="th-last">' + (last.from === "me" ? "You: " : "") + esc(last.text || "") + "</span></div>" + (t.unread ? '<i class="ub">' + t.unread + "</i>" : "") + "</button>";
+        return '<button class="thread" data-go="chat" data-p="' + P({ t: t.id }) + '">' + avatar(t.with, "lg") + '<div class="th-b"><div class="th-top"><b>' + esc(d.name) + '</b><span class="mut small">' + esc(last.t || "") + '</span></div><span class="th-item">' + esc(it ? it.title : t.title || "Askıda’n") + '</span><span class="th-last">' + (last.from === "me" ? "You: " : "") + esc(last.text || "") + "</span></div>" + (t.unread ? '<i class="ub">' + t.unread + "</i>" : "") + "</button>";
       }).join("") + "</div>";
     return '<div class="body has-tab top-pad"><h1 class="title">Messages</h1>' + body + "</div>";
   };
@@ -418,9 +418,9 @@
     t.unread = 0; save(); syncBadges();
     const quick = t.with === "team" ? ["How do limits work?", "Thanks!"] : ["I can pick it up tomorrow", "Can we use the partner point?", "Thank you so much!"];
     return '<header class="hdr chat-h"><button class="ib" data-back aria-label="Back">' + ic("chev-l") + "</button>" +
-      '<div class="ch-who">' + avatar(t.with) + "<div><b>" + esc(d.name) + "</b><span>" + (t.with === "team" ? "Askıda support" : "Donor · replies in about 1 h") + "</span></div></div><span></span></header>" +
+      '<div class="ch-who">' + avatar(t.with) + "<div><b>" + esc(d.name) + "</b><span>" + (t.with === "team" ? "Askıda’n support" : "Donor · replies in about 1 h") + "</span></div></div><span></span></header>" +
       (it ? '<button class="ch-item" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "chi-art") + "<span><b>" + esc(it.title) + "</b><span>" + esc(it.hood) + " · " + it.km.toFixed(1) + " km</span></span>" + ic("chev-r") + "</button>" : "") +
-      '<div class="body chat-body" id="msgs"><p class="priv-note small">' + ic("eyeoff") + (t.with === "team" ? "Messages with the Askıda team are private." : esc(d.name) + " sees you as “Verified neighbor”.") + "</p>" + t.msgs.map((m) => msgHTML(m, t)).join("") + "</div>" +
+      '<div class="body chat-body" id="msgs"><p class="priv-note small">' + ic("eyeoff") + (t.with === "team" ? "Messages with the Askıda’n team are private." : esc(d.name) + " sees you as “Verified neighbor”.") + "</p>" + t.msgs.map((m) => msgHTML(m, t)).join("") + "</div>" +
       '<div class="quick">' + quick.map((q) => '<button class="cp" data-act="quick" data-q="' + esc(q) + '">' + esc(q) + "</button>").join("") + "</div>" +
       '<form class="composer-in" id="chatForm"><input id="chatIn" placeholder="Write a message…" autocomplete="off"><button class="send" aria-label="Send">' + ic("send") + "</button></form>";
   };
@@ -561,7 +561,7 @@
   let bannerT;
   function banner(title, text, target) {
     const b = $("#banner");
-    b.innerHTML = '<span class="bn-i">' + ART.logo("#fff") + '</span><span class="bn-b"><span class="bn-h">ASKIDA · now</span><b>' + esc(title) + "</b><span>" + esc(text) + "</span></span>";
+    b.innerHTML = '<span class="bn-i">' + ART.logo("#fff") + '</span><span class="bn-b"><span class="bn-h">ASKIDA’N · now</span><b>' + esc(title) + "</b><span>" + esc(text) + "</span></span>";
     b.onclick = () => { b.classList.remove("show"); if (target) go(target[0], target[1]); };
     b.classList.add("show"); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove("show"), 5200);
   }
@@ -608,7 +608,7 @@
     signup: () => {
       if (ui.role === "request") { ui.verifyStage = 1; go("verify"); return; }
       S.loggedIn = true; S.guest = false; save(); reset([["home"]]);
-      toast(ui.role === "verify" ? "Partner accounts get a verification dashboard (next version)" : "Welcome to Askıda");
+      toast(ui.role === "verify" ? "Partner accounts get a verification dashboard (next version)" : "Welcome to Askıda’n");
     },
     approve: () => { ui.verifyStage = 2; refresh(); setTimeout(() => { ui.verifyStage = 3; if (top().id === "verify") refresh(); }, 1500); },
     verified: () => { S.loggedIn = true; S.guest = false; save(); reset([["home"]]); banner("You're verified", "You can now request up to " + A.TOTAL + " items a month.", ["limits", {}]); },

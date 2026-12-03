@@ -1,6 +1,6 @@
-# Askıda: interactive prototype
+# Askıda’n: interactive prototype
 
-Askıda is a neighborhood donation app that connects donors with verified recipients in Istanbul. This repo holds a clickable prototype that looks and behaves like the mobile app. We use it in our presentation.
+Askıda’n is a neighborhood donation app that connects donors with verified recipients in Istanbul. This repo holds a clickable prototype that looks and behaves like the mobile app. We use it in our presentation.
 
 **Live site:** https://macblack1205.github.io/group-project/ (works after the GitHub Pages setup below)
 
@@ -36,7 +36,7 @@ They are saved as **GitHub Issues** in this repo, so everyone on the team sees t
 2. GitHub opens in a new tab with your text already filled in. Press **Create**. You need to be signed in to GitHub.
 3. Back on the prototype, the item appears in the panel within about a minute (press **Refresh** if needed).
 
-To apply suggestions, ask Claude: *"apply the open suggestions from the Askıda repo"*. Claude then:
+To apply suggestions, ask Claude: *"apply the open suggestions from the Askıda’n repo"*. Claude then:
 1. reads the open suggestion issues
 2. changes the prototype
 3. closes each issue it applied

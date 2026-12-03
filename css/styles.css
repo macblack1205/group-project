@@ -1,7 +1,7 @@
-/* Askıda prototype styles.
+/* Askıda’n prototype styles.
    Layout: three-column presenter shell (screen list · phone · team panel).
    On phones the app fills the screen and the team panel becomes a bottom drawer.
-   Single light theme on purpose: it follows the Askıda brand palette and reads well on projectors. */
+   Single light theme on purpose: it follows the Askıda’n brand palette and reads well on projectors. */
 :root {
   /* shell */
   --bg: #E9E4D8;          /* brand cream */

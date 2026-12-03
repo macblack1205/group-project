@@ -1,4 +1,4 @@
-/* Askıda prototype: team panel.
+/* Askıda’n prototype: team panel.
    Notes and suggestions are stored as GitHub Issues in the project repo, so the whole
    team sees the same list and Claude can read and close suggestions later.
    Reading uses the public GitHub API (no login). Writing opens GitHub's "new issue"
@@ -71,7 +71,7 @@
     const s = screenOf(scr);
     const one = text.replace(/\s+/g, " ").trim();
     const title = "[" + (kind === "note" ? "Note" : "Suggestion") + "] " + scr + ": " + (one.length > 64 ? one.slice(0, 63) + "…" : one);
-    const body = text.trim() + "\n\n---\nScreen: " + (s ? num(scr) + ". " + s.title : "General") + " (" + scr + ")\n" + (type ? "Type: " + type + "\n" : "") + "Sent from the Askıda prototype";
+    const body = text.trim() + "\n\n---\nScreen: " + (s ? num(scr) + ". " + s.title : "General") + " (" + scr + ")\n" + (type ? "Type: " + type + "\n" : "") + "Sent from the Askıda’n prototype";
     const url = REPO_URL + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=" + encodeURIComponent(kind);
     const w = window.open(url, "_blank", "noopener");
     pending.unshift({ kind: kind, screen: scr, text: text.trim(), type: type, at: Date.now() });

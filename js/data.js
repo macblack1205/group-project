@@ -1,4 +1,4 @@
-/* Askıda prototype: content and settings.
+/* Askıda’n prototype: content and settings.
    Edit this file to change texts, items, limits or screen notes. */
 window.ASKIDA = {
   /* GitHub repo that stores team notes and suggestions (as Issues). */
@@ -36,7 +36,7 @@ window.ASKIDA = {
     burak: { name: "Burak D.", count: 3, tone: "#B7C4AA" },
     zehra: { name: "Zehra Y.", count: 9, tone: "#D9C3B0" },
     can: { name: "Can Ö.", count: 4, tone: "#C2CCB5" },
-    team: { name: "Askıda Team", count: 0, tone: "#4F6A43", label: "Support" },
+    team: { name: "Askıda’n Team", count: 0, tone: "#4F6A43", label: "Support" },
     me: { name: "You", count: 0, tone: "#A8B69A" },
   },
 
@@ -59,7 +59,7 @@ window.ASKIDA = {
   GROUPS: ["Getting started", "Find & request", "Give", "Follow up", "Account"],
   SCREENS: [
     { id: "welcome", group: 0, title: "Welcome Screen", sub: "Introduction & Sign Up",
-      what: "The first screen. It shows the Askıda name, the promise “Share, Support, Reduce Waste.” and three ways in: Log In, Sign Up or Explore as a Guest.",
+      what: "The first screen. It shows the Askıda’n name, the promise “Share, Support, Reduce Waste.” and three ways in: Log In, Sign Up or Explore as a Guest.",
       why: "Guest mode lets a first-time donor like Ayşe see real donations nearby before making an account. The name comes from the Turkish askıda ekmek tradition: paying for bread that is left “on the hook” for a stranger.",
       try: ["Tap Sign Up to see the three user roles", "Tap Explore as a Guest to skip sign-in"] },
     { id: "login", group: 0, title: "Log In", sub: "Returning users",
@@ -67,7 +67,7 @@ window.ASKIDA = {
       why: "Short forms and large buttons keep the app easy to use for different age groups.",
       try: ["Tap Log In"] },
     { id: "signup", group: 0, title: "Sign Up", sub: "Choose your role",
-      what: "New users choose how they will use Askıda: donate, request support, or verify people for a partner organization.",
+      what: "New users choose how they will use Askıda’n: donate, request support, or verify people for a partner organization.",
       why: "Our research found three user types: donors (Ayşe), receivers (Mehmet) and verifiers (Zeynep, a municipality officer). Each one needs a different first step.",
       try: ["Pick Request Support and continue to see verification", "Pick Donate & Share to go straight to Home"] },
     { id: "verify", group: 0, title: "Verification", sub: "Trust & safety",
@@ -87,7 +87,7 @@ window.ASKIDA = {
       why: "Clear details build trust on both sides. The fair-use check from our teacher's feedback runs before a request is sent, so nobody can take more than their share.",
       try: ["Tap Request Item", "Open the Winter Jacket: Mert already requested it, so the button is locked", "Tap the heart to save the item"] },
     { id: "request", group: 1, title: "Request Item", sub: "Fair-use check",
-      what: "Askıda checks the monthly rules: the category limit, at most 3 active requests and one request per item. The user also picks a private pickup point.",
+      what: "Askıda’n checks the monthly rules: the category limit, at most 3 active requests and one request per item. The user also picks a private pickup point.",
       why: "Teacher's feedback: fair distribution and monthly limits. Mehmet's words, “I don't want my neighbours to know I need help”, are why private pickup is on by default.",
       try: ["Switch the private request toggle", "Tap Confirm Request"] },
     { id: "requested", group: 1, title: "Request Sent", sub: "Confirmation",
@@ -99,12 +99,12 @@ window.ASKIDA = {
       why: "Ayşe wants quick posting. Three short steps with a live preview keep it under a minute.",
       try: ["Add your own photo, or use the sample photo", "Fill in a title and go through all three steps"] },
     { id: "donated", group: 2, title: "Donation Published", sub: "Matching",
-      what: "The donation is live and Askıda looks for a verified recipient nearby.",
+      what: "The donation is live and Askıda’n looks for a verified recipient nearby.",
       why: "Neighborhood matching is the core of our solution: the item goes to someone close by who really needs it.",
       try: ["Watch the match appear", "Tap Track donation"] },
     { id: "tracking", group: 3, title: "Donation Tracking Screen", sub: "Donation Status & Impact",
       what: "A timeline for each donation (Created, Matched, Delivery Scheduled, Completed) and an impact message. The second tab follows your own requests.",
-      why: "Ayşe said: “I'd give more if I knew it actually helped someone.” Food banks don't show donors their impact. Askıda does.",
+      why: "Ayşe said: “I'd give more if I knew it actually helped someone.” Food banks don't show donors their impact. Askıda’n does.",
       try: ["Switch to My Requests", "Cancel an active request to free a slot", "Tap Next status (demo)"] },
     { id: "messages", group: 3, title: "Messages", sub: "Pickup conversations",
       what: "Conversations about pickups. Each thread belongs to one donation.",

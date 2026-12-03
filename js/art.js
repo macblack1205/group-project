@@ -1,4 +1,4 @@
-/* Askıda prototype: icons and illustrations (all inline SVG, no image files needed). */
+/* Askıda’n prototype: icons and illustrations (all inline SVG, no image files needed). */
 window.ART = (function () {
   "use strict";
 
