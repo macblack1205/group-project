@@ -25,11 +25,11 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage off */ } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* storage off */ } },
   };
-  const KEY = "askida-proto-state-v1";
+  const KEY = "askida-proto-state-v2";
 
   function freshState() {
     return {
-      loggedIn: false, guest: false, hood: "Kadıköy", privateDefault: true,
+      loggedIn: false, guest: false, hood: "Kadıköy", privateDefault: true, role: "recipient",
       favs: ["sweater", "lamp"],
       requests: [
         { id: "r1", item: "jacket", status: "scheduled", when: dayLabel(-3), private: true, point: A.POINTS["Caferağa"], code: "AS-4821" },
@@ -39,10 +39,11 @@
       donations: [
         { id: "d1", title: "High-School Prep Books", cat: "books", art: "textbooks", step: 4, to: "Göztepe",
           times: [dayLabel(-10) + ", 14:20", dayLabel(-10) + ", 16:05", dayLabel(-9) + ", 10:00", dayLabel(-9) + ", 18:20"] },
+        { id: "dd1", by: "donor", item: "pots", title: "Cookware Set", cat: "household", art: "pots", step: 2, to: "Göztepe", times: [stamp(), stamp()] },
       ],
       myItems: [],
       threads: [
-        { id: "t1", with: "ayse", item: "jacket", unread: 1, msgs: [
+        { id: "t1", with: "ayse", item: "jacket", unread: 1, mirror: "dt1", msgs: [
           { from: "them", text: "Hi! I saw your request for the winter jacket. It's yours.", t: "Mon 14:02" },
           { from: "them", text: "Can you pick it up from the Caferağa Social Support Point on Thursday after 18:00?", t: "Mon 14:03" },
           { from: "me", text: "Yes, Thursday works for me. Thank you so much!", t: "Mon 14:10" },
@@ -63,6 +64,36 @@
         { id: "n3", icon: "leaf", title: "Your donation was delivered", text: "Your prep books reached a student in Göztepe.", time: "9 d", go: ["tracking", {}] },
         { id: "n4", icon: "shield", title: "You're verified", text: "Kadıköy Municipality Social Support approved your account.", time: "12 d", go: ["profile", {}] },
       ],
+      /* ---- donor side (Ayşe) ---- */
+      inc: [
+        { id: "q1", item: "pots", hood: "Göztepe", km: 1.1, ctx: "Family of 4 · just moved", note: "We moved into a flat with no kitchen things yet. This would help a lot.", when: "2 h ago", got: 0, status: "new" },
+        { id: "q2", item: "pots", hood: "Fenerbahçe", km: 0.6, ctx: "Student · shared flat", note: "Four of us share one small pot.", when: "4 h ago", got: 2, status: "new" },
+        { id: "q3", item: "baby", hood: "Koşuyolu", km: 0.7, ctx: "New parent", note: "My daughter is 8 months old and growing fast.", when: "30 min ago", got: 1, status: "new" },
+        { id: "q4", item: "baby", hood: "Acıbadem", km: 1.9, ctx: "Single parent of two", note: "", when: "1 h ago", got: 0, status: "new" },
+        { id: "q5", item: "boots", hood: "Rasimpaşa", km: 0.4, ctx: "Parent · child in 2nd grade", note: "His old boots leak and winter is here.", when: "20 min ago", got: 3, status: "new" },
+        { id: "q6", item: "boots", hood: "Osmanağa", km: 1.3, ctx: "Grandmother raising a grandchild", note: "", when: "Yesterday", got: 1, status: "new" },
+        { id: "q0", item: "jacket", hood: "Caferağa", km: 0.8, ctx: "University student", note: "", when: dayLabel(-3), got: 2, status: "accepted" },
+      ],
+      list: { jacket: "scheduled" },
+      edits: {},
+      given: 0,
+      dthreads: [
+        { id: "dt1", with: "neighbor", item: "jacket", unread: 0, mirror: "t1", msgs: [
+          { from: "me", text: "Hi! I saw your request for the winter jacket. It's yours.", t: "Mon 14:02" },
+          { from: "me", text: "Can you pick it up from the Caferağa Social Support Point on Thursday after 18:00?", t: "Mon 14:03" },
+          { from: "them", text: "Yes, Thursday works for me. Thank you so much!", t: "Mon 14:10" },
+          { from: "me", text: "Great, I'll leave it there with your pickup code.", t: "Mon 14:12" },
+          { type: "pickup", text: "Thursday, 18:00 · Caferağa Social Support Point", code: "AS-4821" },
+        ] },
+        { id: "dt2", with: "team", unread: 1, msgs: [
+          { from: "them", text: "Thank you, Ayşe! Your donations reached 21 neighbors in Kadıköy this year.", t: dayLabel(-2) },
+        ] },
+      ],
+      dnotifs: [
+        { id: "dn1", icon: "users", title: "6 new requests", text: "Cookware Set, Baby Clothes Bundle and Kids' Winter Boots", time: "20 min", go: ["incoming", {}], unread: true },
+        { id: "dn2", icon: "truck", title: "Pickup on Thursday", text: "Winter Jacket · Caferağa Social Support Point, 18:00", time: "1 h", go: ["dchat", { t: "dt1" }], unread: true },
+        { id: "dn3", icon: "leaf", title: "Your school bag reached a student", text: "A 3rd grader in Göztepe got the bag you gave last month.", time: "6 d", go: ["dprofile", {}] },
+      ],
     };
   }
   let S = LS.get(KEY) || freshState();
@@ -74,8 +105,27 @@
   const PICKUPS = ["Drop at a partner point", "I hand it over", "Flexible"];
 
   /* ---------- Lookups & rules ---------- */
-  const allItems = () => S.myItems.concat(A.ITEMS);
-  const itemById = (id) => allItems().find((i) => i.id === id);
+  const withEdits = (i) => (S.edits[i.id] ? Object.assign({}, i, S.edits[i.id]) : i);
+  const everyItem = () => S.myItems.concat(A.ITEMS).map(withEdits);
+  const lstate = (id) => S.list[id] || "live";
+  // what recipients can browse: hide removed / given items, and items already promised to someone else
+  const allItems = () => everyItem().filter((i) => { const st = lstate(i.id); return st === "live" || (st === "scheduled" && S.requests.some((r) => r.item === i.id && r.status !== "cancelled")); });
+  const itemById = (id) => everyItem().find((i) => i.id === id);
+  /* donor side: Ayşe's listings, incoming requests, role-aware lists */
+  const isDonor = () => S.role === "donor";
+  const homeId = () => (isDonor() ? "dashboard" : "home");
+  const donorItems = () => everyItem().filter((i) => i.donor === "ayse" && lstate(i.id) !== "removed");
+  const waitingFor = (id) => S.inc.filter((q) => q.item === id && q.status === "new");
+  const waitingAll = () => S.inc.filter((q) => q.status === "new" && lstate(q.item) === "live");
+  const lstat = (id) => { const st = lstate(id), w = waitingFor(id).length; return st === "live" && w ? "waiting" : st; };
+  const LST = { live: ["Live", "live"], waiting: ["", "wait"], scheduled: ["Pickup scheduled", "ok"], given: ["Given", "done"] };
+  const lstLabel = (id) => { const s = lstat(id), w = waitingFor(id).length; return s === "waiting" ? w + " request" + (w > 1 ? "s" : "") : LST[s][0]; };
+  const rankReqs = (arr) => arr.slice().sort((a, b) => a.got - b.got || a.km - b.km);
+  const threadsFor = () => (isDonor() ? S.dthreads : S.threads);
+  const findThread = (id) => S.threads.concat(S.dthreads).find((t) => t.id === id);
+  const notifs = () => (isDonor() ? S.dnotifs : S.notifs);
+  const myDons = () => S.donations.filter((d) => !d.by);
+  const impact = () => { const g = who("ayse").count + S.given; return { given: g, helped: 21 + S.given, kg: Math.round(g * 2.3) }; };
   const who = (id) => A.DONORS[id] || { name: "Neighbor", count: 0, tone: "#C9C2B2" };
   const ini = (n) => n.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü ]/g, "").split(" ").filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const pointFor = (it) => A.POINTS[it.hood] || A.POINTS._;
@@ -115,7 +165,7 @@
   const heart = (id, cls) => '<button class="heart' + (S.favs.indexOf(id) > -1 ? " on" : "") + (cls ? " " + cls : "") + '" data-act="fav" data-id="' + id + '" aria-label="Save item">' + ic("heart") + "</button>";
   const catChip = (c) => '<span class="chip">' + A.CATS[c].label + "</span>";
   const essChip = (c) => (A.ESSENTIAL.indexOf(c) > -1 ? '<span class="chip ess">' + ic("zap") + "Priority need</span>" : "");
-  const avatar = (id, size) => { const d = who(id); return '<span class="av' + (size ? " av-" + size : "") + '" style="--tone:' + d.tone + '">' + (id === "team" ? ART.logo("#fff") : ini(d.name)) + "</span>"; };
+  const avatar = (id, size) => { const d = who(id); return '<span class="av' + (size ? " av-" + size : "") + (id === "neighbor" ? " av-n" : "") + '" style="--tone:' + d.tone + '">' + (id === "team" ? ART.logo("#fff") : id === "neighbor" ? ic("shield") : ini(d.name)) + "</span>"; };
   const card = (it) => '<article class="card" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it) + '<span class="km">' + (it.mine ? "Yours" : it.km.toFixed(1) + " km") + "</span>" + heart(it.id) + '<div class="card-b"><h3>' + esc(it.title) + "</h3><p>" + esc(it.hood) + "</p></div></article>";
   const row = (it) => '<article class="row" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "row-art") + '<div class="row-b"><h3>' + esc(it.title) + '</h3><p class="mut">' + ic("pin") + esc(it.hood) + " · " + (it.mine ? "Your donation" : it.km.toFixed(1) + " km") + '</p><div class="row-chips">' + catChip(it.cat) + essChip(it.cat) + "</div></div>" + heart(it.id) + "</article>";
   const bar = (v, max, cls) => '<span class="bar' + (cls ? " " + cls : "") + '"><i style="width:' + Math.min(100, Math.round((v / max) * 100)) + '%"></i></span>';
@@ -138,7 +188,8 @@
     '<button class="link small right" data-act="toast" data-msg="A reset link would be sent by SMS or email.">Forgot password?</button>' +
     '<button class="btn" data-act="login">Log In</button>' +
     '<p class="mut center small">New to Askıda’n? <button class="link inline" data-go="signup">Sign up</button></p>' +
-    '<div class="demo-note">' + ic("info") + "<span>Demo account: Mert Yılmaz, 21, verified student in Kadıköy.</span></div></div>";
+    '<button class="link small center-b" data-act="login" data-r="donor">Log in as Ayşe, a donor, instead ' + ic("arrow-r") + "</button>" +
+    '<div class="demo-note">' + ic("info") + "<span>Demo account: Mert Yılmaz, 21, verified student in Kadıköy. The donor demo is Ayşe T., a mother of two in Caferağa.</span></div></div>";
 
   R.signup = () => {
     const roles = [
@@ -173,7 +224,7 @@
   R.home = () => {
     const u = usage(), unread = S.notifs.some((n) => n.unread);
     const near = allItems().slice().sort((a, b) => (a.mine ? -1 : b.mine ? 1 : a.km - b.km)).slice(0, 8);
-    const ess = A.ITEMS.filter((i) => A.ESSENTIAL.indexOf(i.cat) > -1).sort((a, b) => a.km - b.km).slice(0, 3);
+    const ess = allItems().filter((i) => !i.mine && A.ESSENTIAL.indexOf(i.cat) > -1).sort((a, b) => a.km - b.km).slice(0, 3);
     const slides = [
       ["Support someone in your neighborhood today.", ART.hero(), "explore"],
       ["Food and clothing get priority matching.", ART.item("apples"), "limits"],
@@ -246,7 +297,8 @@
   R.item = (p) => {
     const it = itemById(p.id) || A.ITEMS[0], d = who(it.donor), c = check(it);
     let cta;
-    if (it.mine) cta = '<button class="btn" data-act="trackMine" data-id="' + it.id + '">Track your donation</button>';
+    if (isDonor() && it.donor === "ayse") cta = '<button class="btn" data-go="listings">Manage in My Listings</button><p class="cta-note">' + ic("info") + "This is your listing · " + lstLabel(it.id) + "</p>";
+    else if (it.mine) cta = '<button class="btn" data-act="trackMine" data-id="' + it.id + '">Track your donation</button>';
     else if (c.ok) cta = '<button class="btn" data-go="request" data-p="' + P({ id: it.id }) + '">Request Item</button><p class="cta-note">' + ic("scale") + "Uses 1 of your " + c.left + " " + A.CATS[it.cat].label.toLowerCase() + " requests left in " + MONTH + "</p>";
     else if (c.code === "guest") cta = '<button class="btn" data-go="signup">Sign up to request</button><p class="cta-note">' + ic("shield") + c.msg + "</p>";
     else if (c.code === "dup") cta = '<button class="btn" disabled>' + ic("check") + 'Already requested</button><p class="cta-note">' + c.msg + ' <button class="link inline" data-act="trackReq">See status</button></p>';
@@ -353,6 +405,15 @@
   R.donated = (p) => {
     const don = S.donations.find((x) => x.id === p.did) || S.donations[0];
     const matched = don.step >= 2;
+    if (don.by === "donor") {
+      const w = waitingFor(don.item).length;
+      return '<div class="body done-body top-pad">' +
+        '<div class="radar' + (matched ? " found" : "") + '"><i></i><i></i><i></i><span class="radar-c">' + (matched ? ic("users") : ic("bag")) + "</span></div>" +
+        '<h1 class="big center">' + (matched ? (w ? "Someone needs it" : "Matched!") : "Donation published") + "</h1>" +
+        '<p class="mut center lead">' + (matched ? (w ? w + " verified neighbor" + (w > 1 ? "s" : "") + " nearby asked for your " + esc(don.title.toLowerCase()) + ". You choose who gets it." : "Your " + esc(don.title.toLowerCase()) + " found a verified neighbor nearby.") : "Waiting for a verified neighbor nearby to ask for it…") + "</p>" +
+        '<div class="sum">' + art({ cat: don.cat, art: don.art, photo: (itemById(don.item) || {}).photo }, "mini-art") + "<div><b>" + esc(don.title) + '</b><span class="mut">' + (matched ? "Live · " + w + " request" + (w === 1 ? "" : "s") : "Live since " + (don.times[0] || stamp())) + "</span></div></div>" +
+        '<div class="btn-col"><button class="btn" data-tab="explore"' + (matched ? "" : " disabled") + ">Review requests</button><button class=\"btn ghost\" data-go=\"listings\">My listings</button></div></div>";
+    }
     return '<div class="body done-body top-pad">' +
       '<div class="radar' + (matched ? " found" : "") + '"><i></i><i></i><i></i><span class="radar-c">' + (matched ? ic("check") : ic("bag")) + "</span></div>" +
       '<h1 class="big center">' + (matched ? "Matched!" : "Donation published") + "</h1>" +
@@ -372,10 +433,11 @@
     const tab = ui.trackTab;
     let inner = "";
     if (tab === "don") {
-      if (!S.donations.length) inner = '<div class="empty-st">' + ic("bag") + '<b>No donations yet</b><p>Share something you no longer need.</p><button class="btn" data-act="donateTab">Make a donation</button></div>';
+      const dons = myDons();
+      if (!dons.length) inner = '<div class="empty-st">' + ic("bag") + '<b>No donations yet</b><p>Share something you no longer need.</p><button class="btn" data-act="donateTab">Make a donation</button></div>';
       else {
-        const don = S.donations.find((x) => x.id === ui.donSel) || S.donations[0];
-        inner = (S.donations.length > 1 ? '<div class="don-pick">' + S.donations.map((x) => '<button class="cp' + (x.id === don.id ? " on" : "") + '" data-act="donSel" data-id="' + x.id + '">' + esc(x.title) + "</button>").join("") + "</div>" : "") +
+        const don = dons.find((x) => x.id === ui.donSel) || dons[0];
+        inner = (dons.length > 1 ? '<div class="don-pick">' + dons.map((x) => '<button class="cp' + (x.id === don.id ? " on" : "") + '" data-act="donSel" data-id="' + x.id + '">' + esc(x.title) + "</button>").join("") + "</div>" : "") +
           '<div class="mini">' + art({ cat: don.cat, art: don.art, photo: (itemById(don.item) || {}).photo }, "mini-art") + "<div><b>" + esc(don.title) + '</b><span class="mut">' + A.CATS[don.cat].label + (don.to && don.step >= 2 ? " · to a verified neighbor in " + esc(don.to) : "") + "</span></div></div>" +
           '<ol class="tl">' + DSTEPS.map((s, i) => {
             const n = i + 1, st = n < don.step ? "done" : n === don.step ? (n === 4 ? "done last" : "now") : "";
@@ -401,10 +463,11 @@
   /* ---- Messages & chat ---- */
   const guestWall = (t) => '<div class="empty-st">' + ic("lock") + "<b>" + t + '</b><p>Create an account to message donors and track requests.</p><button class="btn" data-go="signup">Sign up</button></div>';
   R.messages = () => {
-    const body = S.guest ? guestWall("Messages are for members") : '<div class="priv-note">' + ic("lock") + "<span>Phone numbers and addresses are never shared in Askıda’n chats.</span></div>" +
-      '<div class="threads">' + S.threads.map((t) => {
+    const chatId = isDonor() ? "dchat" : "chat";
+    const body = S.guest && !isDonor() ? guestWall("Messages are for members") : '<div class="priv-note">' + ic("lock") + "<span>Phone numbers and addresses are never shared in Askıda’n chats.</span></div>" +
+      '<div class="threads">' + threadsFor().map((t) => {
         const d = who(t.with), last = t.msgs.filter((m) => !m.type).slice(-1)[0] || {}, it = t.item ? itemById(t.item) : null;
-        return '<button class="thread" data-go="chat" data-p="' + P({ t: t.id }) + '">' + avatar(t.with, "lg") + '<div class="th-b"><div class="th-top"><b>' + esc(d.name) + '</b><span class="mut small">' + esc(last.t || "") + '</span></div><span class="th-item">' + esc(it ? it.title : t.title || "Askıda’n") + '</span><span class="th-last">' + (last.from === "me" ? "You: " : "") + esc(last.text || "") + "</span></div>" + (t.unread ? '<i class="ub">' + t.unread + "</i>" : "") + "</button>";
+        return '<button class="thread" data-go="' + chatId + '" data-p="' + P({ t: t.id }) + '">' + avatar(t.with, "lg") + '<div class="th-b"><div class="th-top"><b>' + esc(d.name) + '</b><span class="mut small">' + esc(last.t || "") + '</span></div><span class="th-item">' + esc(it ? it.title : t.title || "Askıda’n") + '</span><span class="th-last">' + (last.from === "me" ? "You: " : "") + esc(last.text || "") + "</span></div>" + (t.unread ? '<i class="ub">' + t.unread + "</i>" : "") + "</button>";
       }).join("") + "</div>";
     return '<div class="body has-tab top-pad"><h1 class="title">Messages</h1>' + body + "</div>";
   };
@@ -414,13 +477,13 @@
     return '<div class="bub ' + m.from + '">' + esc(m.text) + '<span class="bt">' + esc(m.t || "") + "</span></div>";
   };
   R.chat = (p) => {
-    const t = S.threads.find((x) => x.id === p.t) || S.threads[0], d = who(t.with), it = t.item ? itemById(t.item) : null;
+    const t = findThread(p.t) || threadsFor()[0], d = who(t.with), it = t.item ? itemById(t.item) : null, nb = t.with === "neighbor";
     t.unread = 0; save(); syncBadges();
-    const quick = t.with === "team" ? ["How do limits work?", "Thanks!"] : ["I can pick it up tomorrow", "Can we use the partner point?", "Thank you so much!"];
+    const quick = t.with === "team" ? (isDonor() ? ["How does matching work?", "Thanks!"] : ["How do limits work?", "Thanks!"]) : nb ? ["It's at the partner point now", "Does 18:00 work for you?", "Glad it helps!"] : ["I can pick it up tomorrow", "Can we use the partner point?", "Thank you so much!"];
     return '<header class="hdr chat-h"><button class="ib" data-back aria-label="Back">' + ic("chev-l") + "</button>" +
-      '<div class="ch-who">' + avatar(t.with) + "<div><b>" + esc(d.name) + "</b><span>" + (t.with === "team" ? "Askıda’n support" : "Donor · replies in about 1 h") + "</span></div></div><span></span></header>" +
-      (it ? '<button class="ch-item" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "chi-art") + "<span><b>" + esc(it.title) + "</b><span>" + esc(it.hood) + " · " + it.km.toFixed(1) + " km</span></span>" + ic("chev-r") + "</button>" : "") +
-      '<div class="body chat-body" id="msgs"><p class="priv-note small">' + ic("eyeoff") + (t.with === "team" ? "Messages with the Askıda’n team are private." : esc(d.name) + " sees you as “Verified neighbor”.") + "</p>" + t.msgs.map((m) => msgHTML(m, t)).join("") + "</div>" +
+      '<div class="ch-who">' + avatar(t.with) + "<div><b>" + esc(d.name) + "</b><span>" + (t.with === "team" ? "Askıda’n support" : nb ? "Recipient · verified by a partner" : "Donor · replies in about 1 h") + "</span></div></div><span></span></header>" +
+      (it ? '<button class="ch-item" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "chi-art") + "<span><b>" + esc(it.title) + "</b><span>" + esc(it.hood) + " · " + (nb ? "Your listing" : it.km.toFixed(1) + " km") + "</span></span>" + ic("chev-r") + "</button>" : "") +
+      '<div class="body chat-body" id="msgs"><p class="priv-note small">' + ic("eyeoff") + (t.with === "team" ? "Messages with the Askıda’n team are private." : nb ? "You see a verified neighbor. Their name and address stay private." : esc(d.name) + " sees you as “Verified neighbor”.") + "</p>" + t.msgs.map((m) => msgHTML(m, t)).join("") + "</div>" +
       '<div class="quick">' + quick.map((q) => '<button class="cp" data-act="quick" data-q="' + esc(q) + '">' + esc(q) + "</button>").join("") + "</div>" +
       '<form class="composer-in" id="chatForm"><input id="chatIn" placeholder="Write a message…" autocomplete="off"><button class="send" aria-label="Send">' + ic("send") + "</button></form>";
   };
@@ -428,23 +491,36 @@
     const box = $("#msgs", el); box.scrollTop = box.scrollHeight;
     $("#chatForm", el).addEventListener("submit", (e) => { e.preventDefault(); const i = $("#chatIn", el); sendMsg(p.t, i.value); i.value = ""; });
   };
+  R.dchat = R.chat; M.dchat = M.chat;
+  // a message also lands in the mirrored thread on the other phone (Mert <-> Ayşe)
+  function pushMsg(t, m) {
+    t.msgs.push(m);
+    const o = t.mirror && findThread(t.mirror);
+    if (o && m.from) { o.msgs.push(Object.assign({}, m, { from: m.from === "me" ? "them" : "me" })); if (m.from === "me") o.unread = (o.unread || 0) + 1; }
+  }
+  function replyLater(t, reply, delay) {
+    setTimeout(() => {
+      pushMsg(t, { from: "them", text: reply, t: clock() }); save();
+      const b = $("#msgs");
+      if (b && (top().id === "chat" || top().id === "dchat") && top().p.t === t.id) { const ty = $(".typing", b); if (ty) ty.remove(); b.insertAdjacentHTML("beforeend", msgHTML(t.msgs[t.msgs.length - 1])); b.scrollTop = b.scrollHeight; }
+      else { t.unread = (t.unread || 0) + 1; save(); syncBadges(); }
+    }, delay || 1400);
+  }
   function sendMsg(tid, text) {
     text = (text || "").trim(); if (!text) return;
-    const t = S.threads.find((x) => x.id === tid) || S.threads[0];
-    t.msgs.push({ from: "me", text: text, t: clock() }); save();
+    const t = findThread(tid) || threadsFor()[0];
+    pushMsg(t, { from: "me", text: text, t: clock() }); save();
     const box = $("#msgs");
     if (box) { box.insertAdjacentHTML("beforeend", msgHTML(t.msgs[t.msgs.length - 1])); box.insertAdjacentHTML("beforeend", msgHTML({ type: "typing" })); box.scrollTop = box.scrollHeight; }
     const low = text.toLowerCase();
     let reply = "Sounds good. See you at the pickup point!";
-    if (t.with === "team") reply = low.indexOf("limit") > -1 ? "Each month you can request up to " + A.TOTAL + " items: food " + A.LIMITS.food + ", clothing " + A.LIMITS.clothing + ", books " + A.LIMITS.books + ", household " + A.LIMITS.household + ". You can have " + A.MAX_ACTIVE + " active requests at a time." : "You're welcome! Write to us anytime.";
+    if (t.with === "neighbor") reply = low.indexOf("thank") > -1 || low.indexOf("glad") > -1 ? "Thank you again, it really helps us." : low.indexOf("partner") > -1 ? "Great, I'll pick it up there with my code." : low.indexOf("18") > -1 || low.indexOf("time") > -1 ? "Yes, 18:00 works for me." : "Thank you! See you then.";
+    else if (t.with === "team" && isDonor()) reply = "We match each item to the verified neighbor who received the least this month, then the closest one. You always make the final choice.";
+    else if (t.with === "team") reply = low.indexOf("limit") > -1 ? "Each month you can request up to " + A.TOTAL + " items: food " + A.LIMITS.food + ", clothing " + A.LIMITS.clothing + ", books " + A.LIMITS.books + ", household " + A.LIMITS.household + ". You can have " + A.MAX_ACTIVE + " active requests at a time." : "You're welcome! Write to us anytime.";
     else if (low.indexOf("thank") > -1) reply = "You're welcome! I'm glad it's going to someone who needs it.";
     else if (low.indexOf("tomorrow") > -1 || low.indexOf("when") > -1) reply = "Tomorrow after 18:00 works for me.";
     else if (low.indexOf("partner") > -1) reply = "Yes, I'll leave it at the partner point with your code.";
-    setTimeout(() => {
-      t.msgs.push({ from: "them", text: reply, t: clock() }); save();
-      const b = $("#msgs");
-      if (b && top().id === "chat") { const ty = $(".typing", b); if (ty) ty.remove(); b.insertAdjacentHTML("beforeend", msgHTML(t.msgs[t.msgs.length - 1])); b.scrollTop = b.scrollHeight; }
-    }, 1400);
+    replyLater(t, reply);
   }
 
   /* ---- Profile, limits, notifications ---- */
@@ -453,7 +529,7 @@
     const u = usage(), given = S.donations.filter((d) => d.step >= 4).length, got = S.requests.filter((r) => r.status === "completed").length;
     return '<div class="body has-tab top-pad"><h1 class="title">Profile</h1>' +
       '<div class="me"><span class="av av-xl" style="--tone:#A8B69A">MY</span><div><b>Mert Yılmaz</b><span class="mut">' + ic("pin") + esc(S.hood) + ', Istanbul</span><span class="vchip">' + ic("shield") + "Verified by Kadıköy Municipality</span></div></div>" +
-      '<div class="stats"><div><b>' + S.donations.length + "</b><span>Donated</span></div><div><b>" + got + "</b><span>Received</span></div><div><b>" + u.active + "</b><span>Active requests</span></div></div>" +
+      '<div class="stats"><div><b>' + myDons().length + "</b><span>Donated</span></div><div><b>" + got + "</b><span>Received</span></div><div><b>" + u.active + "</b><span>Active requests</span></div></div>" +
       '<button class="allow-card" data-go="limits"><div class="ac-top"><span><b>Monthly requests</b><span class="mut small">' + MONTH + " · resets " + RESET.label + '</span></span><span class="ac-n">' + (A.TOTAL - u.total) + '<small> left</small></span></div>' + bar(u.total, A.TOTAL, "lg") +
       '<div class="ac-grid">' + Object.keys(A.LIMITS).map((k) => '<div><span class="ac-l">' + ic(A.CATS[k].icon) + A.CATS[k].label + '</span><span class="ac-v">' + u.used[k] + "/" + A.LIMITS[k] + "</span>" + bar(u.used[k], A.LIMITS[k], u.used[k] >= A.LIMITS[k] ? "full" : "") + "</div>").join("") + "</div>" +
       '<div class="ac-foot"><span>' + ic("clock") + u.active + " of " + A.MAX_ACTIVE + " active requests</span><span>See rules " + ic("chev-r") + "</span></div></button>" +
@@ -464,6 +540,7 @@
       '<button data-go="verify">' + ic("shield") + "<span>Verification</span><em>Approved</em>" + ic("chev-r") + "</button>" +
       '<button data-go="notifications">' + ic("bell") + "<span>Notifications</span>" + ic("chev-r") + "</button>" +
       '<div class="menu-tgl">' + ic("eyeoff") + "<span>Private requests by default</span>" + toggle(S.privateDefault, "privDefault", "Private requests by default") + "</div>" +
+      '<button data-act="setRole" data-r="donor">' + ic("refresh") + "<span>Switch to donor view (demo)</span>" + ic("chev-r") + "</button>" +
       '<button class="danger" data-act="logout">' + ic("logout") + "<span>Log out</span></button></div></div>";
   };
 
@@ -487,14 +564,102 @@
   };
 
   R.notifications = () => hdr("Notifications", { right: '<button class="link small" data-act="readAll">Mark all read</button>' }) +
-    '<div class="body"><div class="notifs">' + S.notifs.map((n) => '<button class="notif' + (n.unread ? " unread" : "") + '" data-act="openNotif" data-id="' + n.id + '"><span class="n-i">' + ic(n.icon) + "</span><span class=\"n-b\"><b>" + esc(n.title) + "</b><span>" + esc(n.text) + '</span></span><span class="n-t">' + esc(n.time) + "</span></button>").join("") + "</div></div>";
+    '<div class="body"><div class="notifs">' + notifs().map((n) => '<button class="notif' + (n.unread ? " unread" : "") + '" data-act="openNotif" data-id="' + n.id + '"><span class="n-i">' + ic(n.icon) + "</span><span class=\"n-b\"><b>" + esc(n.title) + "</b><span>" + esc(n.text) + '</span></span><span class="n-t">' + esc(n.time) + "</span></button>").join("") + "</div></div>";
+
+
+  /* ======================================================================
+     DONOR SIDE (Ayşe): dashboard, incoming requests, pickup, listings, profile
+     ====================================================================== */
+  const lcard = (it) => '<article class="card lcard" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it) + '<span class="km lp lp-' + LST[lstat(it.id)][1] + '">' + lstLabel(it.id) + '</span><div class="card-b"><h3>' + esc(it.title) + "</h3><p>" + esc(it.hood) + "</p></div></article>";
+  R.dashboard = () => {
+    const h = new Date().getHours(), greet = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+    const w = waitingAll(), items = donorItems(), im = impact(), nItems = new Set(w.map((q) => q.item)).size;
+    const unread = S.dnotifs.some((x) => x.unread);
+    return '<div class="body has-tab top-pad">' +
+      '<div class="brand-row"><span class="brand">' + ART.logo("#B67B4C") + "<b>Askıda’n</b></span>" +
+      '<button class="ib bell" data-go="notifications" aria-label="Notifications">' + ic("bell") + (unread ? '<i class="dot"></i>' : "") + "</button></div>" +
+      '<div class="hello"><span class="av av-lg" style="--tone:#A8B69A">AT</span><div><span class="mut small">' + greet + ',</span><b>Ayşe</b></div><span class="vchip">' + ic("shield") + "Verified donor</span></div>" +
+      (w.length
+        ? '<button class="req-card" data-tab="explore"><span class="rc-i">' + ic("users") + '</span><span class="rc-b"><b>' + w.length + " request" + (w.length > 1 ? "s" : "") + " waiting</b><span>For " + nItems + " of your items · you choose who gets them</span></span>" + ic("chev-r") + "</button>"
+        : '<div class="req-card calm"><span class="rc-i">' + ic("check") + '</span><span class="rc-b"><b>All caught up</b><span>No requests waiting right now.</span></span></div>') +
+      '<div class="sec-h"><h2>Your impact</h2><button class="see" data-tab="profile">Details</button></div>' +
+      '<div class="stats"><div><b>' + im.given + "</b><span>Items given</span></div><div><b>" + im.helped + "</b><span>Neighbors helped</span></div><div><b>" + im.kg + "</b><span>kg saved</span></div></div>" +
+      '<div class="impact">' + ic("leaf") + "<div><b>Last week</b><p>Your school bag reached a 3rd grader in Göztepe. Her teacher sent a thank-you note.</p></div></div>" +
+      '<div class="sec-h"><h2>Your listings</h2><button class="see" data-go="listings">Manage</button></div>' +
+      '<div class="hscroll">' + items.map(lcard).join("") + "</div>" +
+      '<button class="btn" data-act="donateTab">' + ic("plus") + "Donate an item</button></div>";
+  };
+
+  R.incoming = () => {
+    const groups = donorItems().filter((it) => lstate(it.id) === "live" && waitingFor(it.id).length);
+    const done = S.inc.filter((q) => q.status === "accepted" && lstate(q.item) === "scheduled");
+    const reqHTML = (q, best) => '<div class="inq-r' + (best ? " is-best" : "") + '"><div class="inq-top">' + avatar("neighbor") + '<div><b>Verified neighbor</b><span class="mut">' + esc(q.hood) + " · " + q.km.toFixed(1) + " km · " + esc(q.when) + "</span></div>" + (best ? '<span class="best">' + ic("star") + "Best match</span>" : "") + "</div>" +
+      '<div class="row-chips"><span class="chip">' + esc(q.ctx) + '</span><span class="chip">' + (q.got ? "Received " + q.got + " this month" : "Nothing received this month") + "</span></div>" +
+      (q.note ? '<p class="inq-note">“' + esc(q.note) + "”</p>" : "") +
+      '<div class="inq-act"><button class="btn ghost sm" data-act="decline" data-id="' + q.id + '">Decline</button><button class="btn sm" data-go="accept" data-p="' + P({ q: q.id }) + '">' + ic("check") + "Accept</button></div></div>";
+    const body = groups.length
+      ? groups.map((it) => { const rs = rankReqs(waitingFor(it.id)); return '<section class="inq"><div class="inq-h">' + art(it, "req-art") + "<div><b>" + esc(it.title) + '</b><span class="mut">' + rs.length + " request" + (rs.length > 1 ? "s" : "") + " · " + A.CATS[it.cat].label + "</span></div>" + essChip(it.cat) + "</div>" + rs.map((q, i) => reqHTML(q, i === 0 && rs.length > 1)).join("") + "</section>"; }).join("")
+      : '<div class="empty-st">' + ic("check") + '<b>No requests waiting</b><p>When a neighbor asks for one of your items, it shows up here.</p><button class="btn" data-act="donateTab">Donate an item</button></div>';
+    return '<div class="body has-tab top-pad"><h1 class="title">Requests</h1>' +
+      '<div class="priv-note">' + ic("scale") + "<span><b>Best match</b> is the neighbor who received the least this month, then the closest. Names stay private.</span></div>" +
+      body +
+      (done.length ? '<div class="sec-h"><h2>Pickups scheduled</h2></div><div class="reqs">' + done.map((q) => { const it = itemById(q.item), th = S.dthreads.find((t) => t.item === q.item); return '<div class="req"><div class="req-top">' + art(it, "req-art") + "<div><b>" + esc(it.title) + '</b><span class="mut">To a verified neighbor in ' + esc(q.hood) + '</span></div><span class="st st-ok">Accepted</span></div><div class="req-act">' + (th ? '<button class="cp" data-go="dchat" data-p="' + P({ t: th.id }) + '">' + ic("msg") + "Message</button>" : "") + '<button class="cp" data-act="giveItem" data-id="' + it.id + '">' + ic("check") + "Mark as given</button></div></div>"; }).join("") + "</div>" : "") +
+      "</div>";
+  };
+
+  const ATIMES = () => ["Today, 19:00", "Tomorrow, 18:00", "Saturday, 11:00"];
+  R.accept = (p) => {
+    const q = S.inc.find((x) => x.id === p.q) || S.inc[0], it = itemById(q.item), others = waitingFor(q.item).filter((x) => x.id !== q.id).length;
+    const where = [[pointFor(it), "Partner point · staff hand it over. Most private."], ["Meet in a public place", "Agree on the exact spot in the chat."]];
+    return hdr("Arrange Pickup") + '<div class="body">' +
+      '<div class="mini">' + art(it, "mini-art") + "<div><b>" + esc(it.title) + '</b><span class="mut">For a verified neighbor in ' + esc(q.hood) + " · " + q.km.toFixed(1) + " km</span></div></div>" +
+      '<h3 class="h3">Where</h3><div class="opts">' + where.map((o, i) => '<button class="opt' + ((ui.apt || 0) === i ? " on" : "") + '" data-act="aPick" data-k="apt" data-i="' + i + '"><span class="radio"></span><span><b>' + esc(o[0]) + "</b><span>" + o[1] + "</span></span></button>").join("") + "</div>" +
+      '<h3 class="h3">When</h3><div class="chips-pick">' + ATIMES().map((t, i) => '<button class="cp' + ((ui.atime || 0) === i ? " on" : "") + '" data-act="aPick" data-k="atime" data-i="' + i + '">' + t + "</button>").join("") + "</div>" +
+      '<p class="info-note">' + ic("lock") + "The neighbor gets a pickup code. You never see their address and they never see yours.</p>" +
+      (others ? '<p class="info-note">' + ic("info") + "The other " + others + " request" + (others > 1 ? "s" : "") + " for this item will be closed kindly. They keep their place for other items.</p>" : "") +
+      '</div><div class="cta-bar"><button class="btn" data-act="confirmAccept" data-id="' + q.id + '">Confirm pickup</button></div>';
+  };
+
+  R.listings = () => {
+    const items = donorItems();
+    return hdr("My Listings", { right: '<button class="ib" data-act="donateTab" aria-label="Donate an item">' + ic("plus") + "</button>" }) + '<div class="body"><div class="reqs">' +
+      items.map((it) => {
+        const st = lstat(it.id), th = S.dthreads.find((t) => t.item === it.id);
+        let acts = "";
+        if (st === "live" || st === "waiting") acts = (st === "waiting" ? '<button class="cp on" data-tab="explore">' + ic("users") + "See requests</button>" : "") + '<button class="cp" data-act="editItem" data-id="' + it.id + '">' + ic("edit") + 'Edit</button><button class="cp" data-act="removeItem" data-id="' + it.id + '">' + ic("x") + "Remove</button>";
+        else if (st === "scheduled") acts = (th ? '<button class="cp" data-go="dchat" data-p="' + P({ t: th.id }) + '">' + ic("msg") + "Message</button>" : "") + '<button class="cp on" data-act="giveItem" data-id="' + it.id + '">' + ic("check") + "Mark as given</button>";
+        return '<div class="req' + (st === "given" ? " given" : "") + '"><div class="req-top" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "req-art") + "<div><b>" + esc(it.title) + '</b><span class="mut">' + esc(it.hood) + " · " + esc(it.qty) + '</span></div><span class="st st-' + LST[st][1] + '">' + lstLabel(it.id) + "</span></div>" +
+          (acts ? '<div class="req-act">' + acts + "</div>" : '<p class="mut small given-note">' + ic("heart", "tiny") + "Counted in your impact. Thank you!</p>") + "</div>";
+      }).join("") + "</div>" +
+      '<button class="btn ghost" data-act="donateTab">' + ic("plus") + "Donate another item</button></div>";
+  };
+
+  R.dprofile = () => {
+    const im = impact(), live = donorItems().filter((i) => lstate(i.id) === "live").length, w = waitingAll().length;
+    const vals = [3, 5, 4, 6, 4, 5 + S.given], max = Math.max.apply(null, vals);
+    const mons = vals.map((_, i) => MON[(NOW.getMonth() - 5 + i + 12) % 12]);
+    return '<div class="body has-tab top-pad"><h1 class="title">Profile</h1>' +
+      '<div class="me"><span class="av av-xl" style="--tone:#A8B69A">AT</span><div><b>Ayşe T.</b><span class="mut">' + ic("pin") + 'Caferağa, Istanbul</span><span class="vchip">' + ic("shield") + "Verified donor · phone checked</span></div></div>" +
+      '<div class="stats"><div><b>' + im.given + "</b><span>Items given</span></div><div><b>" + im.helped + "</b><span>Neighbors helped</span></div><div><b>" + im.kg + " kg</b><span>Kept from waste</span></div></div>" +
+      '<div class="allow-card"><div class="ac-top"><span><b>Your giving</b><span class="mut small">Last 6 months</span></span><span class="ac-n">' + vals.reduce((a, b) => a + b, 0) + "<small> items</small></span></div>" +
+      '<div class="chart">' + vals.map((v, i) => '<div class="cb' + (i === 5 ? " now" : "") + '"><em>' + v + '</em><i style="height:' + Math.round((v / max) * 84) + 'px"></i><span>' + mons[i] + "</span></div>").join("") + "</div>" +
+      '<p class="mut small chart-note">' + ic("leaf") + "Most of what you gave was clothing, the category families ask for most.</p></div>" +
+      '<div class="menu">' +
+      '<button data-go="listings">' + ic("list") + "<span>My listings</span><em>" + live + " live</em>" + ic("chev-r") + "</button>" +
+      '<button data-tab="explore">' + ic("users") + "<span>Requests</span>" + (w ? "<em>" + w + " waiting</em>" : "") + ic("chev-r") + "</button>" +
+      '<button data-go="notifications">' + ic("bell") + "<span>Notifications</span>" + ic("chev-r") + "</button>" +
+      '<button data-act="toast" data-msg="Donors confirm a phone number. Recipients are verified by a partner organization.">' + ic("shield") + "<span>Verification</span><em>Phone</em>" + ic("chev-r") + "</button>" +
+      '<button data-act="setRole" data-r="recipient">' + ic("refresh") + "<span>Switch to recipient view (demo)</span>" + ic("chev-r") + "</button>" +
+      '<button class="danger" data-act="logout">' + ic("logout") + "<span>Log out</span></button></div></div>";
+  };
 
   /* ======================================================================
      NAVIGATION
      ====================================================================== */
   const appEl = $("#app"), layer = $("#screens"), tabbar = $("#tabbar");
   let stack = [], current = null, cleanups = [];
-  const TAB_SCREENS = ["home", "explore", "messages", "profile"];
+  const TAB_SCREENS = ["home", "explore", "messages", "profile", "dashboard", "incoming", "dprofile"];
+  const DONOR_TAB = { home: "dashboard", explore: "incoming", profile: "dprofile" };
   const top = () => stack[stack.length - 1];
 
   function build(entry) {
@@ -535,19 +700,25 @@
   function saveScroll() { const e = top(); if (e && current) { const b = $(".body", current); if (b) e.scroll = b.scrollTop; } }
   function go(id, p, mode) { saveScroll(); stack.push({ id: id, p: p || {}, modal: mode === "up" }); show(mode || "push"); }
   function back() { if (stack.length < 2) return; const leaving = stack.pop(); show(leaving.modal ? "down" : "pop"); }
-  function tab(id) { if (top() && top().id === id && stack.length === 1) return; stack = [{ id: id, p: {} }]; show("fade"); }
+  function tab(id) { if (isDonor() && DONOR_TAB[id]) id = DONOR_TAB[id]; if (top() && top().id === id && stack.length === 1) return; stack = [{ id: id, p: {} }]; show("fade"); }
   function reset(list, mode) { stack = list.map((x) => ({ id: x[0], p: x[1] || {}, modal: !!x[2] })); show(mode || "fade"); }
   function refresh() { saveScroll(); show("none"); }
   function refreshIf(ids) { if (top() && ids.indexOf(top().id) > -1) refresh(); }
 
   function syncBadges() {
-    const n = S.threads.reduce((a, t) => a + (t.unread || 0), 0);
-    $(".badge", tabbar).textContent = n ? String(n) : "";
+    const n = threadsFor().reduce((a, t) => a + (t.unread || 0), 0), w = isDonor() ? waitingAll().length : 0;
+    const mb = $('[data-tab="messages"] .badge', tabbar), eb = $('[data-tab="explore"] .badge', tabbar);
+    if (mb) mb.textContent = n ? String(n) : "";
+    if (eb) eb.textContent = w ? String(w) : "";
   }
   function syncChrome(entry) {
-    const isTab = TAB_SCREENS.indexOf(entry.id) > -1 && !(entry.id === "home" && false);
+    const isTab = TAB_SCREENS.indexOf(entry.id) > -1;
     tabbar.classList.toggle("show", isTab);
-    $$("button", tabbar).forEach((b) => b.classList.toggle("on", b.dataset.tab === entry.id));
+    if (tabbar.dataset.role !== S.role) {
+      tabbar.dataset.role = S.role;
+      $('[data-tab="explore"]', tabbar).innerHTML = ic(isDonor() ? "users" : "search") + "<span>" + (isDonor() ? "Requests" : "Explore") + '</span><i class="badge"></i>';
+    }
+    $$("button", tabbar).forEach((b) => b.classList.toggle("on", b.dataset.tab === entry.id || (isDonor() && DONOR_TAB[b.dataset.tab] === entry.id)));
     syncBadges();
     window.dispatchEvent(new CustomEvent("proto:screen", { detail: { id: entry.id } }));
   }
@@ -562,7 +733,7 @@
   function banner(title, text, target) {
     const b = $("#banner");
     b.innerHTML = '<span class="bn-i">' + ART.logo("#fff") + '</span><span class="bn-b"><span class="bn-h">ASKIDA’N · now</span><b>' + esc(title) + "</b><span>" + esc(text) + "</span></span>";
-    b.onclick = () => { b.classList.remove("show"); if (target) go(target[0], target[1]); };
+    b.onclick = () => { b.classList.remove("show"); if (!target) return; if (TAB_SCREENS.indexOf(target[0]) > -1) tab(target[0]); else go(target[0], target[1]); };
     b.classList.add("show"); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove("show"), 5200);
   }
   function openSheet(html) { $("#sheetPanel").innerHTML = '<span class="grab"></span>' + html; $("#sheet").classList.add("show"); }
@@ -592,6 +763,14 @@
     setTimeout(() => {
       const don = S.donations.find((x) => x.id === did); if (!don || don.step !== 1) return;
       don.step = 2; don.to = "Caferağa"; don.times[1] = stamp();
+      if (don.by === "donor") {
+        S.inc.unshift({ id: "q" + Date.now().toString(36), item: don.item, hood: "Caferağa", km: 0.9, ctx: "Student · lives alone", note: "This would help me a lot this winter.", when: "Just now", got: 1, status: "new" });
+        S.dnotifs.unshift({ id: "dn" + Date.now(), icon: "users", title: "New request for your " + don.title.toLowerCase(), text: "A verified neighbor 0.9 km away", time: "now", go: ["incoming", {}], unread: true });
+        save(); syncBadges();
+        if (top().id === "donated") refresh(); else banner("New request for your " + don.title.toLowerCase(), "A verified neighbor 0.9 km away · tap to review", ["incoming", {}]);
+        refreshIf(["dashboard", "incoming", "listings"]);
+        return;
+      }
       S.notifs.unshift({ id: "n" + Date.now(), icon: "users", title: "Your donation was matched", text: don.title + " · a verified neighbor 0.9 km away", time: "now", go: ["tracking", {}], unread: true });
       save();
       if (top().id === "donated") refresh(); else banner("Your donation was matched", don.title + " · a verified neighbor 0.9 km away", ["tracking", {}]);
@@ -602,16 +781,17 @@
   /* ---------- Actions ---------- */
   const ACT = {
     toast: (t) => toast(t.dataset.msg),
-    guest: () => { S.guest = true; S.loggedIn = false; save(); reset([["home"]]); toast("You're browsing as a guest"); },
-    login: () => { S.loggedIn = true; S.guest = false; save(); reset([["home"]]); toast("Welcome back, Mert"); },
+    guest: () => { S.guest = true; S.loggedIn = false; S.role = "recipient"; save(); reset([["home"]]); toast("You're browsing as a guest"); },
+    login: (t) => { S.loggedIn = true; S.guest = false; S.role = t && t.dataset.r === "donor" ? "donor" : "recipient"; save(); reset([[homeId()]]); toast(isDonor() ? "Welcome back, Ayşe" : "Welcome back, Mert"); },
+    setRole: (t) => setRole(t.dataset.r),
     role: (t) => { ui.role = t.dataset.role; $$(".role", current).forEach((r) => r.classList.toggle("on", r === t)); },
     signup: () => {
       if (ui.role === "request") { ui.verifyStage = 1; go("verify"); return; }
-      S.loggedIn = true; S.guest = false; save(); reset([["home"]]);
+      S.loggedIn = true; S.guest = false; S.role = ui.role === "donate" ? "donor" : "recipient"; save(); reset([[homeId()]]);
       toast(ui.role === "verify" ? "Partner accounts get a verification dashboard (next version)" : "Welcome to Askıda’n");
     },
     approve: () => { ui.verifyStage = 2; refresh(); setTimeout(() => { ui.verifyStage = 3; if (top().id === "verify") refresh(); }, 1500); },
-    verified: () => { S.loggedIn = true; S.guest = false; save(); reset([["home"]]); banner("You're verified", "You can now request up to " + A.TOTAL + " items a month.", ["limits", {}]); },
+    verified: () => { S.loggedIn = true; S.guest = false; S.role = "recipient"; save(); reset([["home"]]); banner("You're verified", "You can now request up to " + A.TOTAL + " items a month.", ["limits", {}]); },
     logout: () => { S.loggedIn = false; S.guest = false; save(); reset([["welcome"]]); },
     fav: (t) => {
       const id = t.dataset.id, i = S.favs.indexOf(id);
@@ -676,19 +856,71 @@
     },
     dPrev: () => { ui.draft.step = Math.max(1, ui.draft.step - 1); refresh(); },
     publish: () => {
-      const d = ui.draft, id = "my" + Date.now().toString(36);
-      const it = { id: id, mine: true, title: d.title.trim(), cat: d.cat, art: d.art || A.CAT_ART[d.cat], photo: d.photo, hood: d.hood, km: 0.1, donor: "me", posted: "Just now", cond: d.cond, qty: d.qty, desc: d.desc.trim() || "No description added.", pickup: PICKUPS[d.pickup], x: 176, y: 358 };
+      const d = ui.draft, id = "my" + Date.now().toString(36), dn = isDonor();
+      const it = { id: id, mine: !dn, by: dn ? "donor" : undefined, title: d.title.trim(), cat: d.cat, art: d.art || A.CAT_ART[d.cat], photo: d.photo, hood: d.hood, km: dn ? 0.8 : 0.1, donor: dn ? "ayse" : "me", posted: "Just now", cond: d.cond, qty: d.qty, desc: d.desc.trim() || "No description added.", pickup: PICKUPS[d.pickup], x: 176, y: 358 };
       S.myItems.unshift(it);
-      const don = { id: "d" + Date.now().toString(36), item: id, title: it.title, cat: it.cat, art: it.art, step: 1, times: [stamp()] };
+      const don = { id: "d" + Date.now().toString(36), by: dn ? "donor" : undefined, item: id, title: it.title, cat: it.cat, art: it.art, step: 1, times: [stamp()] };
       S.donations.unshift(don); save();
       ui.draft = null; ui.donSel = don.id;
-      stack = [{ id: "home", p: {} }, { id: "donated", p: { did: don.id } }];
+      stack = [{ id: homeId(), p: {} }, { id: "donated", p: { did: don.id } }];
       show("fade");
       scheduleMatch(don.id);
     },
     quick: (t) => sendMsg(top().p.t, t.dataset.q),
-    readAll: () => { S.notifs.forEach((n) => { n.unread = false; }); save(); refresh(); },
-    openNotif: (t) => { const n = S.notifs.find((x) => x.id === t.dataset.id); if (!n) return; n.unread = false; save(); go(n.go[0], n.go[1]); },
+    /* donor side */
+    decline: (t) => { const q = S.inc.find((x) => x.id === t.dataset.id); if (!q) return; q.status = "declined"; save(); refresh(); syncBadges(); toast("Declined. We'll let them know kindly."); },
+    aPick: (t) => { ui[t.dataset.k] = Number(t.dataset.i); $$('[data-k="' + t.dataset.k + '"]', current).forEach((b) => b.classList.toggle("on", b === t)); },
+    confirmAccept: (t) => {
+      const q = S.inc.find((x) => x.id === t.dataset.id); if (!q) return;
+      if (q.status !== "new") { toast("This request was already handled."); return; }
+      const it = itemById(q.item), partner = (ui.apt || 0) === 0, where = partner ? pointFor(it) : "A public place nearby", when = ATIMES()[ui.atime || 0];
+      q.status = "accepted";
+      S.inc.forEach((o) => { if (o.item === q.item && o.status === "new") o.status = "closed"; });
+      S.list[q.item] = "scheduled";
+      const code = "AS-" + (1000 + Math.floor(Math.random() * 9000));
+      const th = { id: "dt" + q.id, with: "neighbor", item: q.item, unread: 0, msgs: [
+        { from: "me", text: "Hi! I accepted your request for the " + it.title.toLowerCase() + ". " + (partner ? "I'll leave it at " + where + "." : "Let's meet somewhere public nearby."), t: clock() },
+        { type: "pickup", text: when + " · " + where, code: code },
+      ] };
+      S.dthreads.unshift(th);
+      S.dnotifs.unshift({ id: "dn" + Date.now(), icon: "cal", title: "Pickup scheduled", text: it.title + " · " + when, time: "now", go: ["dchat", { t: th.id }] });
+      save(); ui.apt = 0; ui.atime = 0;
+      reset([["incoming"], ["dchat", { t: th.id }]], "push");
+      toast("Accepted. The neighbor got the pickup details.");
+      replyLater(th, "Thank you so much! I'll be there with the code.", 2200);
+    },
+    editItem: (t) => {
+      const it = itemById(t.dataset.id); if (!it) return;
+      openSheet('<h3 class="sh-t">Edit listing</h3><label class="fld"><span>Title</span><input id="e-title" value="' + esc(it.title) + '" autocomplete="off"></label>' +
+        '<label class="fld"><span>Quantity</span><input id="e-qty" value="' + esc(it.qty) + '" autocomplete="off"></label>' +
+        '<label class="fld"><span>Description</span><textarea id="e-desc" rows="3">' + esc(it.desc) + "</textarea></label>" +
+        '<div class="btn-row"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn" data-act="saveEdit" data-id="' + it.id + '">Save changes</button></div>');
+    },
+    saveEdit: (t) => {
+      const v = (sel) => ($(sel) ? $(sel).value.trim() : "");
+      if (!v("#e-title")) { toast("Add a title first."); return; }
+      S.edits[t.dataset.id] = { title: v("#e-title"), qty: v("#e-qty"), desc: v("#e-desc") };
+      save(); closeSheet(); refresh(); toast("Listing updated");
+    },
+    removeItem: (t) => {
+      const it = itemById(t.dataset.id), w = waitingFor(it.id).length;
+      openSheet('<h3 class="sh-t">Remove “' + esc(it.title) + '”?</h3><p class="mut sh-p">Neighbors will not see it anymore.' + (w ? " The " + w + " waiting request" + (w > 1 ? "s" : "") + " will be closed kindly." : "") + "</p>" +
+        '<div class="btn-row"><button class="btn ghost" data-act="closeSheet">Keep it</button><button class="btn danger" data-act="removeOk" data-id="' + it.id + '">Remove</button></div>');
+    },
+    removeOk: (t) => {
+      const id = t.dataset.id; S.list[id] = "removed";
+      S.inc.forEach((q) => { if (q.item === id && q.status === "new") q.status = "closed"; });
+      save(); closeSheet(); refresh(); syncBadges(); toast("Listing removed");
+    },
+    giveItem: (t) => {
+      const id = t.dataset.id, it = itemById(id); S.list[id] = "given"; S.given++;
+      S.inc.forEach((q) => { if (q.item === id && q.status === "accepted") q.status = "done"; });
+      S.requests.forEach((r) => { if (r.item === id && ACTIVE.indexOf(r.status) > -1) r.status = "completed"; });
+      S.dnotifs.unshift({ id: "dn" + Date.now(), icon: "leaf", title: "Thank you for giving", text: it.title + " is now counted in your impact.", time: "now", go: ["dprofile", {}] });
+      save(); refresh(); toast("Marked as given. Your impact went up!");
+    },
+    readAll: () => { notifs().forEach((n) => { n.unread = false; }); save(); refresh(); },
+    openNotif: (t) => { const n = notifs().find((x) => x.id === t.dataset.id); if (!n) return; n.unread = false; save(); go(n.go[0], n.go[1]); },
   };
 
   /* ---------- Input ---------- */
@@ -721,9 +953,28 @@
       donate: [["home"], ["donate", {}, true]], donated: [["home"], ["donated", { did: S.donations[0].id }]],
       tracking: [["profile"], ["tracking"]], messages: [["messages"]], chat: [["messages"], ["chat", { t: "t1" }]],
       profile: [["profile"]], limits: [["profile"], ["limits"]], notifications: [["home"], ["notifications"]],
+      dashboard: [["dashboard"]], incoming: [["incoming"]], listings: [["dashboard"], ["listings"]], dprofile: [["dprofile"]],
+      dchat: [["messages"], ["dchat", { t: "dt1" }]],
     };
+    const fq = S.inc.find((q) => q.status === "new" && lstate(q.item) === "live");
+    map.accept = fq ? [["incoming"], ["accept", { q: fq.id }]] : [["incoming"]];
+    if (ROLE_OF[id]) { S.role = ROLE_OF[id]; save(); }
+    if (S.role === "donor") {
+      const dd = S.donations.find((d) => d.by === "donor");
+      map.donate = [["dashboard"], ["donate", {}, true]];
+      map.donated = [["dashboard"], ["donated", { did: dd ? dd.id : S.donations[0].id }]];
+      map.notifications = [["dashboard"], ["notifications"]];
+    }
     if (id === "donate" && !ui.draft) ui.draft = newDraft();
     reset(map[id], mode || "fade");
+  }
+  const ROLE_OF = { home: "recipient", explore: "recipient", item: "recipient", request: "recipient", requested: "recipient", tracking: "recipient", messages: "recipient", chat: "recipient", profile: "recipient", limits: "recipient", notifications: "recipient",
+    dashboard: "donor", donate: "donor", donated: "donor", incoming: "donor", accept: "donor", dchat: "donor", listings: "donor", dprofile: "donor" };
+  function setRole(r) {
+    if (r !== "donor" && r !== "recipient") return;
+    S.role = r; S.loggedIn = true; S.guest = false; save(); closeSheet();
+    reset([[homeId()]]);
+    toast(r === "donor" ? "Donor view: you are Ayşe now" : "Recipient view: you are Mert now");
   }
   function resetDemo() { LS.del(KEY); S = freshState(); ui = freshUI(); jump(top() ? top().id : "welcome"); toast("Demo data reset"); }
 
@@ -731,7 +982,7 @@
   S.requests.forEach((r) => { if (r.status === "pending") scheduleAccept(r.id); });
   S.donations.forEach((d) => { if (d.step === 1) scheduleMatch(d.id); });
 
-  window.Proto = { jump: jump, resetDemo: resetDemo, current: () => (top() ? top().id : null), back: back };
+  window.Proto = { jump: jump, resetDemo: resetDemo, setRole: setRole, role: () => S.role, current: () => (top() ? top().id : null), back: back };
 
   /* ======================================================================
      PRESENTER SHELL (navigator, caption, scaling, present mode, hints)
@@ -749,6 +1000,7 @@
     if (j) { jump(j.dataset.jump); body.classList.remove("drawer-open"); }
   });
   function onScreen(id) {
+    $$('[data-ctl="role"]').forEach((b) => { const on = b.dataset.role === S.role; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     const s = SCREENS.find((x) => x.id === id); if (!s) return;
     $$("[data-jump]").forEach((b) => b.classList.toggle("on", b.dataset.jump === id));
     const cap = $("#caption");
@@ -786,6 +1038,7 @@
     if (k === "hints") setHints(!appEl.classList.contains("hints"));
     if (k === "present") setPresent(!body.classList.contains("present"));
     if (k === "reset") resetDemo();
+    if (k === "role") setRole(c.dataset.role);
     if (k === "drawer") body.classList.toggle("drawer-open");
   });
   document.addEventListener("keydown", (e) => {

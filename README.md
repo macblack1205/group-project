@@ -6,7 +6,11 @@ Askıda’n is a neighborhood donation app that connects donors with verified re
 
 ## What's inside
 
-- **17 screens** in the order of the user flow: Welcome, Log In, Sign Up, Verification, Home, Explore (map and list), Item Detail, Request Item, Request Sent, Donation (3 steps), Donation Published, Tracking, Messages, Chat, Profile, Fair Distribution and Notifications.
+- **23 screens** in the order of the user flow: Welcome, Log In, Sign Up, Verification, Home, Explore (map and list), Item Detail, Request Item, Request Sent, then the donor side, then Tracking, Messages, Chat, Profile, Fair Distribution and Notifications.
+- **Both sides of the app.** The **Recipient / Donor** switch in the top bar changes whose phone you see:
+  - Recipient: Mert, a verified student who requests items.
+  - Donor: Ayşe, a mother of two who gives items. Her screens are Donor Home (impact and listings), Donation (3 steps), Donation Published, Incoming Requests (accept or decline, with a fair "Best match"), Arrange Pickup, Donor Chat, My Listings (edit, remove, mark as given) and Donor Profile (impact chart).
+  - The two phones share the same demo data. If Ayşe marks the Winter Jacket as given, Mert's request shows as received, and messages in their chat appear on both sides.
 - **Fair distribution rules** from our teacher's feedback:
   - Monthly limits per category: Food 5, Clothing 3, Books 3, Household 2 (13 in total).
   - At most 3 active requests at a time.
@@ -50,6 +54,7 @@ Closed suggestions show as **Applied** in the panel.
 | ← → | Previous / next screen |
 | **P** or **Present** | Presentation mode: a big phone with the screen explanation beside it |
 | **H** or **Tap hints** | Highlights everything you can tap, like a Figma prototype |
+| **Recipient / Donor** | Switches between Mert's phone and Ayşe's phone (also in each Profile screen) |
 | **Reset demo** | Puts the demo data back to the start |
 
 Clicking an empty part of the phone also flashes the tappable areas.
