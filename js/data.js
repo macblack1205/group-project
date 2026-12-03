@@ -56,6 +56,57 @@ window.ASKIDA = {
     { id: "baby", title: "Baby Clothes Bundle", cat: "clothing", art: "baby", hood: "Koşuyolu", km: 2.8, donor: "ayse", posted: "Yesterday", cond: "Good", qty: "9 pieces · 6–12 months", desc: "Bodysuits, leggings and two knitted hats. Smoke-free home.", x: 316, y: 116 },
   ],
 
+  /* Terms & Conditions shown in the app (screen "terms"). Draft for the prototype, not a legal document. */
+  TERMS: {
+    version: "Pilot version 0.1 · Kadıköy, Istanbul",
+    updated: "1 December 2026",
+    short: [
+      ["heart", "Everything on Askıda’n is free. Nobody pays, sells or resells."],
+      ["shield", "Recipients are verified by a partner organization."],
+      ["scale", "Monthly limits give everyone a fair chance."],
+      ["lock", "Names, addresses and documents stay private."],
+    ],
+    sections: [
+      { id: "who", icon: "user", title: "Who can use Askıda’n", text: [
+        "You must be 18 or older and live, work or study in the pilot area (Kadıköy, Istanbul).",
+        "One person, one account. Accounts can't be shared, sold or used for someone else." ] },
+      { id: "verify", icon: "shield", title: "Verification", text: [
+        "To request items, you send a short application and one document, such as a student ID or an e-Devlet record.",
+        "A partner organization, such as Kadıköy Municipality Social Support, reviews it. Only that organization sees your documents. Donors never do.",
+        "Donors confirm their phone number before they post." ] },
+      { id: "fair", icon: "scale", title: "Fair distribution and monthly limits", text: [
+        "Each verified recipient has a monthly limit for every category (table below). Limits reset on the 1st of every month.",
+        "You can have at most 3 active requests at a time, and you can request each item only once.",
+        "Food and clothing are essential needs, so they are matched first.",
+        "Requesting items to resell them, or using more than one account, closes your account." ] },
+      { id: "donate", icon: "bag", title: "What you can donate", text: [
+        "Items must be clean, safe and usable. Describe their condition honestly and add a real photo when you can.",
+        "Food must be sealed and within its date, or fresh (fruit, vegetables, bread) and given the same week. Mark homemade food clearly.",
+        "Not allowed: medicines, alcohol, tobacco, weapons, opened or expired food, broken electrical items and recalled baby products." ] },
+      { id: "free", icon: "heart", title: "Free means free", text: [
+        "Never ask for or offer money, deposits or favors in return.",
+        "Items you receive are for you and your household. Don't resell them." ] },
+      { id: "pickup", icon: "pin", title: "Pickups and safety", text: [
+        "Hand items over at a partner point or in a public place. Never share your home address in the app.",
+        "Every pickup has a code. Partner point staff only hand over an item when the code is shown.",
+        "If you can't make it, cancel in the app so the item can go to someone else. Missing pickups again and again may pause your account." ] },
+      { id: "privacy", icon: "lock", title: "Privacy and your data (KVKK)", text: [
+        "We process personal data under Turkey's Personal Data Protection Law No. 6698 (KVKK), and only to run Askıda’n.",
+        "Donors see recipients as “Verified neighbor”, not by name. Chats never show phone numbers or addresses.",
+        "Verification documents are deleted once the partner organization has decided. You can ask to see, correct or delete your data at any time." ] },
+      { id: "respect", icon: "users", title: "Respect and reporting", text: [
+        "Be kind. Harassment, discrimination or shaming anyone for needing help is not allowed.",
+        "Report a chat or a listing at any time. The Askıda’n team reviews reports within 24 hours." ] },
+      { id: "role", icon: "info", title: "Our role", text: [
+        "Askıda’n connects neighbors. We don't own, inspect or store the items.",
+        "Donors are responsible for what they give. Recipients should check items at pickup.",
+        "We may remove listings or pause accounts that break these rules, and we will always tell you why." ] },
+      { id: "changes", icon: "note", title: "Changes to these terms", text: [
+        "If these terms change, we tell you in the app before the change takes effect.",
+        "Questions? Message the Askıda’n Team in Messages." ] },
+    ],
+  },
+
   /* Screens in presentation order. "what / why / try" appear in the Notes panel. */
   GROUPS: ["Getting started", "Find & request", "Donor side", "Follow up", "Account"],
   SCREENS: [
@@ -71,6 +122,10 @@ window.ASKIDA = {
       what: "New users choose how they will use Askıda’n: donate, request support, or verify people for a partner organization.",
       why: "Our research found three user types: donors (Ayşe), receivers (Mehmet) and verifiers (Zeynep, a municipality officer). Each one needs a different first step.",
       try: ["Pick Request Support and continue to see verification", "Pick Donate & Share to go straight to Home"] },
+    { id: "terms", group: 0, title: "Terms & Conditions", sub: "Community rules",
+      what: "The rules everyone accepts at sign-up: who can join, how verification works, the monthly limits, what can be donated, safe pickups and how personal data is protected under KVKK, Turkey's data protection law. A short summary comes first, and each section opens with a tap.",
+      why: "Trust is our main promise. Clear rules protect recipients' privacy and dignity, keep donations safe, and back up the fair-distribution limits from our teacher's feedback. The text is a draft for the prototype, not a legal document.",
+      try: ["Open a section to read it", "Tap I agree to go back to Sign Up", "Find it later in Profile → Terms & Conditions"] },
     { id: "verify", group: 0, title: "Verification", sub: "Trust & safety",
       what: "Receivers send a short application and one document, such as a student ID or an e-Devlet record. A partner organization like Kadıköy Municipality Social Support reviews it.",
       why: "Verification is our main difference from Olio and Buy Nothing, where anyone can take items. It makes sure help reaches people who really need it.",

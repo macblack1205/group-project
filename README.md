@@ -6,7 +6,7 @@ Askıda’n is a neighborhood donation app that connects donors with verified re
 
 ## What's inside
 
-- **23 screens** in the order of the user flow: Welcome, Log In, Sign Up, Verification, Home, Explore (map and list), Item Detail, Request Item, Request Sent, then the donor side, then Tracking, Messages, Chat, Profile, Fair Distribution and Notifications.
+- **24 screens** in the order of the user flow: Welcome, Log In, Sign Up, Terms & Conditions, Verification, Home, Explore (map and list), Item Detail, Request Item, Request Sent, then the donor side, then Tracking, Messages, Chat, Profile, Fair Distribution and Notifications.
 - **Both sides of the app.** The **Recipient / Donor** switch in the top bar changes whose phone you see:
   - Recipient: Mert, a verified student who requests items.
   - Donor: Ayşe, a mother of two who gives items. Her screens are Donor Home (impact and listings), Donation (3 steps), Donation Published, Incoming Requests (accept or decline, with a fair "Best match"), Arrange Pickup, Donor Chat, My Listings (edit, remove, mark as given) and Donor Profile (impact chart).
@@ -17,6 +17,7 @@ Askıda’n is a neighborhood donation app that connects donors with verified re
   - Each item can be requested once per person.
   - Food and clothing get priority.
   - Users see their remaining requests on Home and Profile.
+- **Terms & Conditions:** a summary plus 10 short sections (verification, monthly limits, what can be donated, pickups, privacy under KVKK and more). Users must tick "I agree" at sign-up, and donors confirm their item is safe before publishing. The text lives in `js/data.js` under `TERMS`. It is a draft for the prototype, not a legal document.
 - **Notes panel:** every screen has a short explanation (what it shows, why it matters, what to try) plus team notes.
 - **Suggestions panel:** write what should change. Claude reads the suggestions and updates the prototype.
 - On a phone, the site opens full screen like a real app. The notes panel is behind the round button in the top-right corner.

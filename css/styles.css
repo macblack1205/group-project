@@ -801,14 +801,44 @@ kbd { font: 600 11px/1 var(--f-ui); padding: 3px 6px; border: 1px solid var(--li
 
 .chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; height: 132px; padding-top: 4px; }
 .cb { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
-.cb i { width: 100%; max-width: 30px; border-radius: 8px 8px 4px 4px; background: var(--a-sage); min-height: 6px; transform-origin: bottom; animation: grow .7s cubic-bezier(.2, .8, .2, 1) both; }
+.cb i { width: 100%; max-width: 30px; border-radius: 8px 8px 4px 4px; background: var(--a-sage); min-height: 6px; transform-origin: bottom; animation: growY .7s cubic-bezier(.2, .8, .2, 1) both; }
 .cb.now i { background: var(--a-green); }
 .cb em { font-style: normal; font-size: 11.5px; font-weight: 800; color: var(--a-mut); font-variant-numeric: tabular-nums; }
 .cb.now em { color: var(--a-green-d); }
 .cb span { font-size: 11px; font-weight: 700; color: var(--a-mut); }
 .chart-note { margin: 0; display: flex; gap: 7px; align-items: flex-start; line-height: 1.45; }
 .chart-note .i { width: 15px; height: 15px; flex: none; color: var(--a-green); margin-top: 1px; }
-@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ---------- terms & agreement ---------- */
+.agree { display: flex; align-items: flex-start; gap: 11px; padding: 12px; border-radius: 14px; background: var(--a-card); box-shadow: 0 0 0 1px var(--a-line); font-size: 13px; line-height: 1.5; color: #42473F; }
+.agree > span { flex: 1; cursor: pointer; }
+.agree .ckb { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.8px #8C9284; color: transparent; transition: background .15s, box-shadow .15s; }
+.agree .ckb .i { width: 15px; height: 15px; }
+.agree.on .ckb { background: var(--a-green); box-shadow: none; color: #fff; }
+.agree.err { box-shadow: 0 0 0 1.6px #B5533F; animation: shake .35s; }
+.terms-body { gap: 14px; }
+.t-meta { margin: -4px 0 0; font-size: 12px; color: var(--a-mut); font-weight: 600; }
+.t-short { padding: 14px 15px; border-radius: 18px; background: linear-gradient(120deg, #E8EDE0, #EEE7D9); }
+.t-short b { font-size: 14.5px; }
+.t-short ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.t-short li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #3E4B38; }
+.t-short li .i { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--a-green); }
+.tsecs { display: flex; flex-direction: column; border-radius: 18px; background: var(--a-card); box-shadow: 0 0 0 1px var(--a-line); overflow: hidden; }
+.tsec + .tsec { border-top: 1px solid var(--a-line); }
+.tsec-h { width: 100%; display: flex; align-items: center; gap: 11px; padding: 13px 14px; text-align: left; }
+.tsec-h b { flex: 1; font-size: 14px; }
+.tsec-h > .i { width: 16px; height: 16px; color: var(--a-mut); transition: transform .2s; }
+.tsec.open .tsec-h > .i { transform: rotate(180deg); }
+.tsec-n { width: 24px; height: 24px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--a-sage-l); color: var(--a-green-d); font-size: 12px; font-weight: 800; }
+.tsec-b { display: none; padding: 0 14px 14px 49px; }
+.tsec.open .tsec-b { display: block; animation: rise .25s ease both; }
+.tsec-b p { margin: 0 0 8px; font-size: 13px; line-height: 1.55; color: #42473F; }
+.t-lims { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+.t-lims span { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 10px; background: var(--a-bg); font-size: 12px; font-weight: 700; }
+.t-lims span .i { width: 14px; height: 14px; color: var(--a-green); }
+.t-lims b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.t-lims .tot { grid-column: 1 / -1; background: var(--a-sage-l); color: var(--a-green-d); }
 
 @media (max-width: 760px) {
   body { overflow: hidden; }

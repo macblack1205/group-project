@@ -99,9 +99,9 @@
   let S = LS.get(KEY) || freshState();
   function save() { LS.set(KEY, Object.assign({}, S, { myItems: S.myItems.map((i) => Object.assign({}, i, { photo: null })) })); }
 
-  const freshUI = () => ({ q: "", cats: [], maxKm: 0, ess: false, exMode: "map", sel: "sweater", trackTab: "don", donSel: null, role: "request", pickup: 0, priv: true, draft: null, verifyStage: 1, slide: 0 });
+  const freshUI = () => ({ q: "", cats: [], maxKm: 0, ess: false, exMode: "map", sel: "sweater", trackTab: "don", donSel: null, role: "request", pickup: 0, priv: true, draft: null, verifyStage: 1, slide: 0, agree: false });
   let ui = freshUI();
-  const newDraft = () => ({ step: 1, photo: null, art: null, cat: "", title: "", desc: "", hood: S.hood === "Kadıköy" ? "Caferağa" : S.hood, cond: "Good", qty: "1 piece", pickup: 0, times: ["Weekday evenings"], err: "" });
+  const newDraft = () => ({ step: 1, photo: null, art: null, cat: "", title: "", desc: "", hood: S.hood === "Kadıköy" ? "Caferağa" : S.hood, cond: "Good", qty: "1 piece", pickup: 0, times: ["Weekday evenings"], err: "", ok: false });
   const PICKUPS = ["Drop at a partner point", "I hand it over", "Flexible"];
 
   /* ---------- Lookups & rules ---------- */
@@ -201,8 +201,27 @@
       '<div class="roles">' + roles.map((r) => '<button class="role' + (ui.role === r[0] ? " on" : "") + '" data-act="role" data-role="' + r[0] + '"><span class="role-i">' + ic(r[1]) + '</span><span class="role-t"><b>' + r[2] + "</b><span>" + r[3] + '</span></span><span class="radio"></span></button>').join("") + "</div>" +
       '<label class="fld"><span>Full name</span><input id="su-name" value="Mert Yılmaz" autocomplete="off"></label>' +
       '<label class="fld"><span>Neighborhood</span><select id="su-hood">' + A.HOODS.map((h) => "<option" + (h === "Kadıköy" ? " selected" : "") + ">" + h + "</option>").join("") + "</select></label>" +
-      '<button class="btn" data-act="signup">Continue</button><p class="mut center small">By continuing you agree to the community rules.</p></div>';
+      agreeBox(ui.agree, "agree", 'I agree to the <button class="link inline" data-go="terms" data-p="' + P({ from: "signup" }) + '">Terms &amp; Conditions</button>, including the monthly limits and the privacy rules.') +
+      '<button class="btn" data-act="signup">Continue</button></div>';
   };
+
+  /* ---- Terms & Conditions ---- */
+  const agreeBox = (on, act, html) => '<div class="agree' + (on ? " on" : "") + '"><button class="ckb" data-act="' + act + '" role="checkbox" aria-checked="' + on + '" aria-label="Agree">' + ic("check") + '</button><span data-act="' + act + '">' + html + "</span></div>";
+  const setAgree = (t, on) => { const box = t.closest(".agree"); if (!box) return; box.classList.toggle("on", on); box.classList.remove("err"); $(".ckb", box).setAttribute("aria-checked", on); };
+  const nudge = (msg) => { const a = $(".agree", current); if (a) { a.classList.remove("err"); void a.offsetWidth; a.classList.add("err"); const b = $(".body", current); if (b) { const k = b.offsetHeight / (b.getBoundingClientRect().height || 1), d = (a.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom) * k; if (d > -12) b.scrollTop += d + 24; } } toast(msg); };
+  R.terms = (p) => {
+    const T = A.TERMS, from = p.from || "";
+    const lims = '<div class="t-lims">' + Object.keys(A.LIMITS).map((k) => "<span>" + ic(A.CATS[k].icon) + A.CATS[k].label + "<b>" + A.LIMITS[k] + "</b></span>").join("") + '<span class="tot">Total per month<b>' + A.TOTAL + "</b></span></div>";
+    const sec = (s, i) => '<div class="tsec' + (s.id === p.sec ? " open" : "") + '" id="ts-' + s.id + '"><button class="tsec-h" data-act="tSec" aria-expanded="' + (s.id === p.sec) + '"><span class="tsec-n">' + (i + 1) + "</span><b>" + esc(s.title) + "</b>" + ic("chev-d") + '</button><div class="tsec-b">' + s.text.map((t) => "<p>" + esc(t) + "</p>").join("") + (s.id === "fair" ? lims : "") + "</div></div>";
+    const cta = from === "signup" ? '<div class="cta-bar"><button class="btn" data-act="agreeTerms">' + ic("check") + "I agree</button></div>"
+      : from === "donate" ? '<div class="cta-bar"><button class="btn" data-back>Got it</button></div>' : "";
+    return hdr("Terms & Conditions", { close: !!from }) + '<div class="body terms-body">' +
+      '<p class="t-meta">' + esc(T.version) + " · Updated " + esc(T.updated) + "</p>" +
+      '<div class="t-short"><b>The short version</b><ul>' + T.short.map((s) => "<li>" + ic(s[0]) + "<span>" + esc(s[1]) + "</span></li>").join("") + "</ul></div>" +
+      '<div class="tsecs">' + T.sections.map(sec).join("") + "</div>" +
+      '<p class="mut small center">Askıda’n · Kadıköy pilot</p></div>' + cta;
+  };
+  M.terms = (el, p) => { if (!p.sec) return; const s = $("#ts-" + p.sec, el), b = $(".body", el); if (s && b) b.scrollTop = Math.max(0, s.offsetTop - b.offsetTop - 12); };
 
   R.verify = () => {
     const st = ui.verifyStage;
@@ -378,6 +397,7 @@
       b = '<p class="mut small">This is how neighbors will see your donation.</p><div class="preview">' + art(pv, "pv-art") + '<div class="pv-b"><div class="row-chips">' + catChip(d.cat) + essChip(d.cat) + "</div><h3>" + esc(d.title) + '</h3><p class="mut">' + ic("pin") + esc(d.hood) + ", Istanbul</p><p class=\"desc\">" + esc(d.desc || "No description added.") + "</p></div></div>" +
         '<div class="facts">' + [["Condition", d.cond], ["Quantity", d.qty], ["Pickup", PICKUPS[d.pickup]], ["Available", d.times.join(", ") || "Flexible"]].map((f) => "<div><span>" + f[0] + "</span><b>" + esc(f[1]) + "</b></div>").join("") + "</div>" +
         (A.ESSENTIAL.indexOf(d.cat) > -1 ? '<p class="info-note">' + ic("zap") + A.CATS[d.cat].label + " is a priority need, so it will be matched first.</p>" : "") +
+        agreeBox(!!d.ok, "dOk", 'I confirm this item is clean, safe and free. Food is sealed or fresh and within its date. <button class="link inline" data-go="terms" data-p="' + P({ from: "donate", sec: "donate" }) + '">Donation rules</button>') +
         '<div class="btn-row"><button class="btn ghost" data-act="dPrev">Back</button><button class="btn" data-act="publish">Publish Donation</button></div>';
     }
     return hdr("Make a Donation", { close: true }) + dots + '<div class="body form-body donate-body">' + b + "</div>";
@@ -540,6 +560,7 @@
       '<button data-go="verify">' + ic("shield") + "<span>Verification</span><em>Approved</em>" + ic("chev-r") + "</button>" +
       '<button data-go="notifications">' + ic("bell") + "<span>Notifications</span>" + ic("chev-r") + "</button>" +
       '<div class="menu-tgl">' + ic("eyeoff") + "<span>Private requests by default</span>" + toggle(S.privateDefault, "privDefault", "Private requests by default") + "</div>" +
+      '<button data-go="terms">' + ic("note") + "<span>Terms &amp; Conditions</span>" + ic("chev-r") + "</button>" +
       '<button data-act="setRole" data-r="donor">' + ic("refresh") + "<span>Switch to donor view (demo)</span>" + ic("chev-r") + "</button>" +
       '<button class="danger" data-act="logout">' + ic("logout") + "<span>Log out</span></button></div></div>";
   };
@@ -649,6 +670,7 @@
       '<button data-tab="explore">' + ic("users") + "<span>Requests</span>" + (w ? "<em>" + w + " waiting</em>" : "") + ic("chev-r") + "</button>" +
       '<button data-go="notifications">' + ic("bell") + "<span>Notifications</span>" + ic("chev-r") + "</button>" +
       '<button data-act="toast" data-msg="Donors confirm a phone number. Recipients are verified by a partner organization.">' + ic("shield") + "<span>Verification</span><em>Phone</em>" + ic("chev-r") + "</button>" +
+      '<button data-go="terms">' + ic("note") + "<span>Terms &amp; Conditions</span>" + ic("chev-r") + "</button>" +
       '<button data-act="setRole" data-r="recipient">' + ic("refresh") + "<span>Switch to recipient view (demo)</span>" + ic("chev-r") + "</button>" +
       '<button class="danger" data-act="logout">' + ic("logout") + "<span>Log out</span></button></div></div>";
   };
@@ -785,7 +807,12 @@
     login: (t) => { S.loggedIn = true; S.guest = false; S.role = t && t.dataset.r === "donor" ? "donor" : "recipient"; save(); reset([[homeId()]]); toast(isDonor() ? "Welcome back, Ayşe" : "Welcome back, Mert"); },
     setRole: (t) => setRole(t.dataset.r),
     role: (t) => { ui.role = t.dataset.role; $$(".role", current).forEach((r) => r.classList.toggle("on", r === t)); },
+    agree: (t) => { ui.agree = !ui.agree; setAgree(t, ui.agree); },
+    agreeTerms: () => { ui.agree = true; back(); toast("Thanks for accepting the terms"); },
+    tSec: (t) => { const s = t.parentNode, on = !s.classList.contains("open"); s.classList.toggle("open", on); t.setAttribute("aria-expanded", on); },
+    dOk: (t) => { ui.draft.ok = !ui.draft.ok; setAgree(t, ui.draft.ok); },
     signup: () => {
+      if (!ui.agree) { nudge("Please accept the Terms & Conditions to continue."); return; }
       if (ui.role === "request") { ui.verifyStage = 1; go("verify"); return; }
       S.loggedIn = true; S.guest = false; S.role = ui.role === "donate" ? "donor" : "recipient"; save(); reset([[homeId()]]);
       toast(ui.role === "verify" ? "Partner accounts get a verification dashboard (next version)" : "Welcome to Askıda’n");
@@ -856,6 +883,7 @@
     },
     dPrev: () => { ui.draft.step = Math.max(1, ui.draft.step - 1); refresh(); },
     publish: () => {
+      if (!ui.draft.ok) { nudge("Please confirm the item is safe to give."); return; }
       const d = ui.draft, id = "my" + Date.now().toString(36), dn = isDonor();
       const it = { id: id, mine: !dn, by: dn ? "donor" : undefined, title: d.title.trim(), cat: d.cat, art: d.art || A.CAT_ART[d.cat], photo: d.photo, hood: d.hood, km: dn ? 0.8 : 0.1, donor: dn ? "ayse" : "me", posted: "Just now", cond: d.cond, qty: d.qty, desc: d.desc.trim() || "No description added.", pickup: PICKUPS[d.pickup], x: 176, y: 358 };
       S.myItems.unshift(it);
@@ -947,7 +975,7 @@
     const req = firstRequestable();
     const lastReq = S.requests.find((r) => r.item) || S.requests[0];
     const map = {
-      welcome: [["welcome"]], login: [["welcome"], ["login"]], signup: [["welcome"], ["signup"]], verify: [["welcome"], ["signup"], ["verify"]],
+      welcome: [["welcome"]], login: [["welcome"], ["login"]], signup: [["welcome"], ["signup"]], terms: [["welcome"], ["signup"], ["terms", { from: "signup" }]], verify: [["welcome"], ["signup"], ["verify"]],
       home: [["home"]], explore: [["explore"]], item: [["home"], ["item", { id: "sweater" }]],
       request: [["home"], ["item", { id: req.id }], ["request", { id: req.id }]], requested: [["home"], ["requested", { rid: lastReq.id }]],
       donate: [["home"], ["donate", {}, true]], donated: [["home"], ["donated", { did: S.donations[0].id }]],
