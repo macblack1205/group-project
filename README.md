@@ -18,6 +18,8 @@ Askıda’n is a neighborhood donation app that connects donors with verified re
   - Food and clothing get priority.
   - Users see their remaining requests on Home and Profile.
 - **Terms & Conditions:** a summary plus 10 short sections (verification, monthly limits, what can be donated, pickups, privacy under KVKK and more). Users must tick "I agree" at sign-up, and donors confirm their item is safe before publishing. The text lives in `js/data.js` under `TERMS`. It is a draft for the prototype, not a legal document.
+- **Anonymous giving:** donors can turn on "Give anonymously" in the last donation step. Recipients then see "Anonymous donor" (try the Wool Blanket). Recipients are always shown to donors as "Verified neighbor".
+- **Donors in the demo** include Prof. Nurbanu Pekol, who gives academic books and Turkish classics.
 - **Notes panel:** every screen has a short explanation (what it shows, why it matters, what to try) plus team notes.
 - **Suggestions panel:** write what should change. Claude reads the suggestions and updates the prototype.
 - On a phone, the site opens full screen like a real app. The notes panel is behind the round button in the top-right corner.

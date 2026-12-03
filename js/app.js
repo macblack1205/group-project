@@ -101,7 +101,7 @@
 
   const freshUI = () => ({ q: "", cats: [], maxKm: 0, ess: false, exMode: "map", sel: "sweater", trackTab: "don", donSel: null, role: "request", pickup: 0, priv: true, draft: null, verifyStage: 1, slide: 0, agree: false });
   let ui = freshUI();
-  const newDraft = () => ({ step: 1, photo: null, art: null, cat: "", title: "", desc: "", hood: S.hood === "Kadıköy" ? "Caferağa" : S.hood, cond: "Good", qty: "1 piece", pickup: 0, times: ["Weekday evenings"], err: "", ok: false });
+  const newDraft = () => ({ step: 1, photo: null, art: null, cat: "", title: "", desc: "", hood: S.hood === "Kadıköy" ? "Caferağa" : S.hood, cond: "Good", qty: "1 piece", pickup: 0, times: ["Weekday evenings"], err: "", ok: false, anon: false });
   const PICKUPS = ["Drop at a partner point", "I hand it over", "Flexible"];
 
   /* ---------- Lookups & rules ---------- */
@@ -127,11 +127,14 @@
   const myDons = () => S.donations.filter((d) => !d.by);
   const impact = () => { const g = who("ayse").count + S.given; return { given: g, helped: 21 + S.given, kg: Math.round(g * 2.3) }; };
   const who = (id) => A.DONORS[id] || { name: "Neighbor", count: 0, tone: "#C9C2B2" };
+  /* donor id as recipients see it: "anon" when the donor chose to give anonymously */
+  const dId = (it) => (it && it.anon && !it.mine ? "anon" : it ? it.donor : "");
+  const myName = () => (isDonor() ? who("ayse").name : "Mert Y.");
   const ini = (n) => n.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü ]/g, "").split(" ").filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const pointFor = (it) => A.POINTS[it.hood] || A.POINTS._;
   const ACTIVE = ["pending", "matched", "scheduled"];
   const RS = { pending: ["Waiting for donor", "wait"], matched: ["Accepted", "ok"], scheduled: ["Pickup scheduled", "ok"], completed: ["Received", "done"], cancelled: ["Cancelled", "off"] };
-  const reqInfo = (r) => { const it = r.item ? itemById(r.item) : null; return { title: it ? it.title : r.title, cat: it ? it.cat : r.cat, art: it ? it.art : r.art, donor: it ? it.donor : r.donor, it: it }; };
+  const reqInfo = (r) => { const it = r.item ? itemById(r.item) : null; return { title: it ? it.title : r.title, cat: it ? it.cat : r.cat, art: it ? it.art : r.art, donor: it ? dId(it) : r.donor, it: it }; };
 
   function usage() {
     const used = { food: 0, clothing: 0, books: 0, household: 0 }; let active = 0;
@@ -165,7 +168,7 @@
   const heart = (id, cls) => '<button class="heart' + (S.favs.indexOf(id) > -1 ? " on" : "") + (cls ? " " + cls : "") + '" data-act="fav" data-id="' + id + '" aria-label="Save item">' + ic("heart") + "</button>";
   const catChip = (c) => '<span class="chip">' + A.CATS[c].label + "</span>";
   const essChip = (c) => (A.ESSENTIAL.indexOf(c) > -1 ? '<span class="chip ess">' + ic("zap") + "Priority need</span>" : "");
-  const avatar = (id, size) => { const d = who(id); return '<span class="av' + (size ? " av-" + size : "") + (id === "neighbor" ? " av-n" : "") + '" style="--tone:' + d.tone + '">' + (id === "team" ? ART.logo("#fff") : id === "neighbor" ? ic("shield") : ini(d.name)) + "</span>"; };
+  const avatar = (id, size) => { const d = who(id); return '<span class="av' + (size ? " av-" + size : "") + (id === "neighbor" || id === "anon" ? " av-n" : "") + '" style="--tone:' + d.tone + '">' + (id === "team" ? ART.logo("#fff") : id === "neighbor" ? ic("shield") : id === "anon" ? ic("heart") : ini(d.name)) + "</span>"; };
   const card = (it) => '<article class="card" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it) + '<span class="km">' + (it.mine ? "Yours" : it.km.toFixed(1) + " km") + "</span>" + heart(it.id) + '<div class="card-b"><h3>' + esc(it.title) + "</h3><p>" + esc(it.hood) + "</p></div></article>";
   const row = (it) => '<article class="row" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "row-art") + '<div class="row-b"><h3>' + esc(it.title) + '</h3><p class="mut">' + ic("pin") + esc(it.hood) + " · " + (it.mine ? "Your donation" : it.km.toFixed(1) + " km") + '</p><div class="row-chips">' + catChip(it.cat) + essChip(it.cat) + "</div></div>" + heart(it.id) + "</article>";
   const bar = (v, max, cls) => '<span class="bar' + (cls ? " " + cls : "") + '"><i style="width:' + Math.min(100, Math.round((v / max) * 100)) + '%"></i></span>';
@@ -314,7 +317,7 @@
 
   /* ---- Item detail ---- */
   R.item = (p) => {
-    const it = itemById(p.id) || A.ITEMS[0], d = who(it.donor), c = check(it);
+    const it = itemById(p.id) || A.ITEMS[0], d = who(it.donor), c = check(it), hide = it.anon && !it.mine && !(isDonor() && it.donor === "ayse");
     let cta;
     if (isDonor() && it.donor === "ayse") cta = '<button class="btn" data-go="listings">Manage in My Listings</button><p class="cta-note">' + ic("info") + "This is your listing · " + lstLabel(it.id) + "</p>";
     else if (it.mine) cta = '<button class="btn" data-act="trackMine" data-id="' + it.id + '">Track your donation</button>';
@@ -331,7 +334,7 @@
       '<p class="meta">' + ic("pin") + esc(it.hood) + ", Istanbul · " + (it.mine ? "Your donation" : it.km.toFixed(1) + " km") + " · " + esc(it.posted) + "</p>" +
       '<h3 class="h3">Description</h3><p class="desc">' + esc(it.desc) + "</p>" +
       '<div class="facts">' + facts.map((f) => "<div><span>" + f[0] + "</span><b>" + esc(f[1]) + "</b></div>").join("") + "</div>" +
-      '<div class="donor">' + avatar(it.donor, "lg") + '<div><b>' + esc(it.mine ? "You" : d.name) + '</b><span>' + (it.mine ? "Donor" : (d.label || "Donor") + " · " + d.count + " donations") + "</span></div>" + (it.mine ? "" : '<span class="vchip">' + ic("shield") + "Verified</span>") + "</div>" +
+      '<div class="donor">' + avatar(hide ? "anon" : it.donor, "lg") + '<div><b>' + esc(it.mine ? "You" : hide ? who("anon").name : d.name) + '</b><span>' + (it.anon ? (hide ? "Chose to give anonymously" : "Neighbors see you as Anonymous donor") : it.mine ? "Donor" : (d.label || "Donor") + " · " + d.count + " donations") + "</span></div>" + (it.mine ? "" : '<span class="vchip">' + ic("shield") + "Verified</span>") + "</div>" +
       '<p class="safe-note">' + ic("lock") + "Pickup happens at a partner point or a public place. Nobody shares an address.</p></div></div>" +
       '<div class="cta-bar">' + cta + "</div>";
   };
@@ -340,7 +343,7 @@
   R.request = (p) => {
     const it = itemById(p.id) || firstRequestable(), c = check(it), u = usage(), cl = A.CATS[it.cat].label;
     const head = hdr("Request Item") + '<div class="body">' +
-      '<div class="mini">' + art(it, "mini-art") + "<div><b>" + esc(it.title) + '</b><span class="mut">' + esc(who(it.donor).name) + " · " + esc(it.hood) + " · " + it.km.toFixed(1) + " km</span></div></div>";
+      '<div class="mini">' + art(it, "mini-art") + "<div><b>" + esc(it.title) + '</b><span class="mut">' + esc(who(dId(it)).name) + " · " + esc(it.hood) + " · " + it.km.toFixed(1) + " km</span></div></div>";
     if (!c.ok) return head + '<div class="blocked">' + ic("alert") + "<b>You can't request this item</b><p>" + c.msg + '</p><button class="btn soft" data-go="limits">See the fair distribution rules</button></div></div>';
     const ok = (t, s) => '<li><span class="ck">' + ic("check") + "</span><div><b>" + t + "</b><span>" + s + "</span></div></li>";
     const pts = [[pointFor(it), "Recommended · staff keep your item until you arrive"], ["Meet the donor nearby", "Agree on a public place in the chat"]];
@@ -362,7 +365,7 @@
     const inf = reqInfo(r), accepted = r.status !== "pending";
     return '<div class="body done-body top-pad">' +
       '<div class="burst"><span class="burst-c">' + ic("check") + "</span></div>" +
-      '<h1 class="big center">Request sent</h1><p class="mut center lead">We sent your request to ' + esc(who(inf.donor).name.replace(/\.$/, "")) + ". You'll get a notification when they accept.</p>" +
+      '<h1 class="big center">Request sent</h1><p class="mut center lead">We sent your request to ' + esc(inf.donor === "anon" ? "the donor" : who(inf.donor).name.replace(/\.$/, "")) + ". You'll get a notification when they accept.</p>" +
       '<div class="sum">' + (inf.it ? art(inf.it, "mini-art") : "") + "<div><b>" + esc(inf.title) + '</b><span class="mut">' + esc(r.point || "Partner point") + '</span><span class="row-chips">' + (r.private ? '<span class="chip">' + ic("eyeoff") + "Private</span>" : "") + '<span class="chip code">Code ' + esc(r.code || "AS-0000") + "</span></span></div></div>" +
       '<h3 class="h3">What happens next</h3><ol class="next"><li class="' + (accepted ? "done" : "now") + '"><b>' + (accepted ? "Donor accepted" : "Donor reviews your request") + "</b><span>" + (accepted ? "Check Messages to agree on a time." : "Usually within a few hours.") + "</span></li><li><b>Pickup is scheduled</b><span>At the partner point, with your code.</span></li><li><b>You collect the item</b><span>This frees one of your active request slots.</span></li></ol>" +
       '<div class="btn-col"><button class="btn" data-act="trackReq">Track request</button><button class="btn ghost" data-tab="home">Back to Home</button></div></div>';
@@ -394,9 +397,10 @@
         '<div class="btn-row"><button class="btn ghost" data-act="dPrev">Back</button><button class="btn" data-act="dNext">Next</button></div>';
     } else {
       const pv = { id: "preview", title: d.title, cat: d.cat, art: d.art || A.CAT_ART[d.cat], photo: d.photo, hood: d.hood, km: 0 };
-      b = '<p class="mut small">This is how neighbors will see your donation.</p><div class="preview">' + art(pv, "pv-art") + '<div class="pv-b"><div class="row-chips">' + catChip(d.cat) + essChip(d.cat) + "</div><h3>" + esc(d.title) + '</h3><p class="mut">' + ic("pin") + esc(d.hood) + ", Istanbul</p><p class=\"desc\">" + esc(d.desc || "No description added.") + "</p></div></div>" +
+      b = '<p class="mut small">This is how neighbors will see your donation.</p><div class="preview">' + art(pv, "pv-art") + '<div class="pv-b"><div class="row-chips">' + catChip(d.cat) + essChip(d.cat) + "</div><h3>" + esc(d.title) + '</h3><p class="mut">' + ic("pin") + esc(d.hood) + ", Istanbul</p><p class=\"desc\">" + esc(d.desc || "No description added.") + '</p><p class="pv-by">' + ic("user") + "Shown as <b>" + esc(d.anon ? "Anonymous donor" : myName()) + "</b></p></div></div>" +
         '<div class="facts">' + [["Condition", d.cond], ["Quantity", d.qty], ["Pickup", PICKUPS[d.pickup]], ["Available", d.times.join(", ") || "Flexible"]].map((f) => "<div><span>" + f[0] + "</span><b>" + esc(f[1]) + "</b></div>").join("") + "</div>" +
         (A.ESSENTIAL.indexOf(d.cat) > -1 ? '<p class="info-note">' + ic("zap") + A.CATS[d.cat].label + " is a priority need, so it will be matched first.</p>" : "") +
+        '<div class="tgl-row"><div><b>Give anonymously</b><span>Neighbors see “Anonymous donor” instead of your name. The partner organization still knows it’s you.</span></div>' + toggle(!!d.anon, "dAnon", "Give anonymously") + "</div>" +
         agreeBox(!!d.ok, "dOk", 'I confirm this item is clean, safe and free. Food is sealed or fresh and within its date. <button class="link inline" data-go="terms" data-p="' + P({ from: "donate", sec: "donate" }) + '">Donation rules</button>') +
         '<div class="btn-row"><button class="btn ghost" data-act="dPrev">Back</button><button class="btn" data-act="publish">Publish Donation</button></div>';
     }
@@ -503,7 +507,7 @@
     return '<header class="hdr chat-h"><button class="ib" data-back aria-label="Back">' + ic("chev-l") + "</button>" +
       '<div class="ch-who">' + avatar(t.with) + "<div><b>" + esc(d.name) + "</b><span>" + (t.with === "team" ? "Askıda’n support" : nb ? "Recipient · verified by a partner" : "Donor · replies in about 1 h") + "</span></div></div><span></span></header>" +
       (it ? '<button class="ch-item" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "chi-art") + "<span><b>" + esc(it.title) + "</b><span>" + esc(it.hood) + " · " + (nb ? "Your listing" : it.km.toFixed(1) + " km") + "</span></span>" + ic("chev-r") + "</button>" : "") +
-      '<div class="body chat-body" id="msgs"><p class="priv-note small">' + ic("eyeoff") + (t.with === "team" ? "Messages with the Askıda’n team are private." : nb ? "You see a verified neighbor. Their name and address stay private." : esc(d.name) + " sees you as “Verified neighbor”.") + "</p>" + t.msgs.map((m) => msgHTML(m, t)).join("") + "</div>" +
+      '<div class="body chat-body" id="msgs"><p class="priv-note small">' + ic("eyeoff") + (t.with === "team" ? "Messages with the Askıda’n team are private." : nb ? "You see a verified neighbor. Their name and address stay private." : esc(t.with === "anon" ? "The donor" : d.name) + " sees you as “Verified neighbor”.") + "</p>" + t.msgs.map((m) => msgHTML(m, t)).join("") + "</div>" +
       '<div class="quick">' + quick.map((q) => '<button class="cp" data-act="quick" data-q="' + esc(q) + '">' + esc(q) + "</button>").join("") + "</div>" +
       '<form class="composer-in" id="chatForm"><input id="chatIn" placeholder="Write a message…" autocomplete="off"><button class="send" aria-label="Send">' + ic("send") + "</button></form>";
   };
@@ -591,7 +595,7 @@
   /* ======================================================================
      DONOR SIDE (Ayşe): dashboard, incoming requests, pickup, listings, profile
      ====================================================================== */
-  const lcard = (it) => '<article class="card lcard" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it) + '<span class="km lp lp-' + LST[lstat(it.id)][1] + '">' + lstLabel(it.id) + '</span><div class="card-b"><h3>' + esc(it.title) + "</h3><p>" + esc(it.hood) + "</p></div></article>";
+  const lcard = (it) => '<article class="card lcard" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it) + '<span class="km lp lp-' + LST[lstat(it.id)][1] + '">' + lstLabel(it.id) + '</span><div class="card-b"><h3>' + esc(it.title) + "</h3><p>" + esc(it.hood) + (it.anon ? " · Anonymous" : "") + "</p></div></article>";
   R.dashboard = () => {
     const h = new Date().getHours(), greet = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     const w = waitingAll(), items = donorItems(), im = impact(), nItems = new Set(w.map((q) => q.item)).size;
@@ -649,7 +653,7 @@
         let acts = "";
         if (st === "live" || st === "waiting") acts = (st === "waiting" ? '<button class="cp on" data-tab="explore">' + ic("users") + "See requests</button>" : "") + '<button class="cp" data-act="editItem" data-id="' + it.id + '">' + ic("edit") + 'Edit</button><button class="cp" data-act="removeItem" data-id="' + it.id + '">' + ic("x") + "Remove</button>";
         else if (st === "scheduled") acts = (th ? '<button class="cp" data-go="dchat" data-p="' + P({ t: th.id }) + '">' + ic("msg") + "Message</button>" : "") + '<button class="cp on" data-act="giveItem" data-id="' + it.id + '">' + ic("check") + "Mark as given</button>";
-        return '<div class="req' + (st === "given" ? " given" : "") + '"><div class="req-top" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "req-art") + "<div><b>" + esc(it.title) + '</b><span class="mut">' + esc(it.hood) + " · " + esc(it.qty) + '</span></div><span class="st st-' + LST[st][1] + '">' + lstLabel(it.id) + "</span></div>" +
+        return '<div class="req' + (st === "given" ? " given" : "") + '"><div class="req-top" data-go="item" data-p="' + P({ id: it.id }) + '">' + art(it, "req-art") + "<div><b>" + esc(it.title) + '</b><span class="mut">' + esc(it.hood) + " · " + esc(it.qty) + (it.anon ? " · Anonymous" : "") + '</span></div><span class="st st-' + LST[st][1] + '">' + lstLabel(it.id) + "</span></div>" +
           (acts ? '<div class="req-act">' + acts + "</div>" : '<p class="mut small given-note">' + ic("heart", "tiny") + "Counted in your impact. Thank you!</p>") + "</div>";
       }).join("") + "</div>" +
       '<button class="btn ghost" data-act="donateTab">' + ic("plus") + "Donate another item</button></div>";
@@ -772,8 +776,8 @@
     setTimeout(() => {
       const r = S.requests.find((x) => x.id === rid); if (!r || r.status !== "pending") return;
       r.status = "matched";
-      const it = itemById(r.item), d = who(it.donor);
-      const th = { id: "t" + r.id, with: it.donor, item: it.id, unread: 1, msgs: [{ from: "them", text: "Hi! Happy to give you the " + it.title.toLowerCase() + ". Does tomorrow after 18:00 at " + r.point + " work for you?", t: clock() }] };
+      const it = itemById(r.item), d = who(dId(it));
+      const th = { id: "t" + r.id, with: dId(it), item: it.id, unread: 1, msgs: [{ from: "them", text: "Hi! Happy to give you the " + it.title.toLowerCase() + ". Does tomorrow after 18:00 at " + r.point + " work for you?", t: clock() }] };
       S.threads.unshift(th);
       S.notifs.unshift({ id: "n" + Date.now(), icon: "check", title: d.name + " accepted your request", text: it.title + " · " + r.point, time: "now", go: ["chat", { t: th.id }], unread: true });
       save(); syncBadges();
@@ -810,6 +814,7 @@
     agree: (t) => { ui.agree = !ui.agree; setAgree(t, ui.agree); },
     agreeTerms: () => { ui.agree = true; back(); toast("Thanks for accepting the terms"); },
     tSec: (t) => { const s = t.parentNode, on = !s.classList.contains("open"); s.classList.toggle("open", on); t.setAttribute("aria-expanded", on); },
+    dAnon: (t) => { ui.draft.anon = !ui.draft.anon; t.classList.toggle("on", ui.draft.anon); t.setAttribute("aria-checked", ui.draft.anon); const b = $(".pv-by b", current); if (b) b.textContent = ui.draft.anon ? "Anonymous donor" : myName(); },
     dOk: (t) => { ui.draft.ok = !ui.draft.ok; setAgree(t, ui.draft.ok); },
     signup: () => {
       if (!ui.agree) { nudge("Please accept the Terms & Conditions to continue."); return; }
@@ -885,7 +890,7 @@
     publish: () => {
       if (!ui.draft.ok) { nudge("Please confirm the item is safe to give."); return; }
       const d = ui.draft, id = "my" + Date.now().toString(36), dn = isDonor();
-      const it = { id: id, mine: !dn, by: dn ? "donor" : undefined, title: d.title.trim(), cat: d.cat, art: d.art || A.CAT_ART[d.cat], photo: d.photo, hood: d.hood, km: dn ? 0.8 : 0.1, donor: dn ? "ayse" : "me", posted: "Just now", cond: d.cond, qty: d.qty, desc: d.desc.trim() || "No description added.", pickup: PICKUPS[d.pickup], x: 176, y: 358 };
+      const it = { id: id, mine: !dn, by: dn ? "donor" : undefined, title: d.title.trim(), cat: d.cat, art: d.art || A.CAT_ART[d.cat], photo: d.photo, hood: d.hood, km: dn ? 0.8 : 0.1, donor: dn ? "ayse" : "me", posted: "Just now", cond: d.cond, qty: d.qty, desc: d.desc.trim() || "No description added.", pickup: PICKUPS[d.pickup], x: 176, y: 358, anon: !!d.anon };
       S.myItems.unshift(it);
       const don = { id: "d" + Date.now().toString(36), by: dn ? "donor" : undefined, item: id, title: it.title, cat: it.cat, art: it.art, step: 1, times: [stamp()] };
       S.donations.unshift(don); save();

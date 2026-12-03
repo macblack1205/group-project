@@ -36,9 +36,11 @@ window.ASKIDA = {
     burak: { name: "Burak D.", count: 3, tone: "#B7C4AA" },
     zehra: { name: "Zehra Y.", count: 9, tone: "#D9C3B0" },
     can: { name: "Can Ö.", count: 4, tone: "#C2CCB5" },
+    nurbanu: { name: "Nurbanu Pekol", count: 18, tone: "#B9C4D4", label: "Professor" },
     team: { name: "Askıda’n Team", count: 0, tone: "#4F6A43", label: "Support" },
     me: { name: "You", count: 0, tone: "#A8B69A" },
     neighbor: { name: "Verified neighbor", count: 0, tone: "#E4E9DB" },
+    anon: { name: "Anonymous donor", count: 0, tone: "#E4E9DB", label: "Verified donor" },
   },
 
   ITEMS: [
@@ -52,8 +54,10 @@ window.ASKIDA = {
     { id: "lamp", title: "Desk Lamp", cat: "household", art: "lamp", hood: "Acıbadem", km: 2.4, donor: "elif", posted: "4 h ago", cond: "Like new", qty: "1 piece", desc: "Warm-light desk lamp, good for studying. Bulb included.", x: 326, y: 214 },
     { id: "pots", title: "Cookware Set", cat: "household", art: "pots", hood: "Fenerbahçe", km: 3.0, donor: "ayse", posted: "5 h ago", cond: "Good", qty: "2 pots, 1 pan", desc: "Stainless steel pots with lids and a small frying pan. Cleaned and ready to use.", x: 246, y: 506 },
     { id: "boots", title: "Kids' Winter Boots", cat: "clothing", art: "boots", hood: "Rasimpaşa", km: 1.0, donor: "ayse", posted: "1 h ago", cond: "Good", qty: "Size 31", desc: "Waterproof boots with a warm lining, outgrown after one winter.", x: 142, y: 206 },
-    { id: "blanket", title: "Wool Blanket", cat: "household", art: "blanket", hood: "Caferağa", km: 0.9, donor: "selin", posted: "6 h ago", cond: "Like new", qty: "Double size", desc: "Thick wool blanket, washed. Good for the winter months.", x: 196, y: 334 },
+    { id: "blanket", title: "Wool Blanket", cat: "household", art: "blanket", hood: "Caferağa", km: 0.9, donor: "selin", anon: true, posted: "6 h ago", cond: "Like new", qty: "Double size", desc: "Thick wool blanket, washed. Good for the winter months.", x: 196, y: 334 },
     { id: "baby", title: "Baby Clothes Bundle", cat: "clothing", art: "baby", hood: "Koşuyolu", km: 2.8, donor: "ayse", posted: "Yesterday", cond: "Good", qty: "9 pieces · 6–12 months", desc: "Bodysuits, leggings and two knitted hats. Smoke-free home.", x: 316, y: 116 },
+    { id: "acbooks", title: "Academic Books", cat: "books", art: "textbooks", hood: "Feneryolu", km: 1.8, donor: "nurbanu", posted: "3 h ago", cond: "Good", qty: "5 books", desc: "From my office library: research methods, academic writing and two English–Turkish dictionaries. Good for university students.", x: 270, y: 380 },
+    { id: "novels", title: "Turkish Classics", cat: "books", art: "books", hood: "Feneryolu", km: 1.8, donor: "nurbanu", posted: "Yesterday", cond: "Good", qty: "8 paperbacks", desc: "Novels by Sabahattin Ali, Yaşar Kemal and Orhan Kemal. A few have my notes in the margins.", x: 84, y: 330 },
   ],
 
   /* Terms & Conditions shown in the app (screen "terms"). Draft for the prototype, not a legal document. */
@@ -93,6 +97,7 @@ window.ASKIDA = {
       { id: "privacy", icon: "lock", title: "Privacy and your data (KVKK)", text: [
         "We process personal data under Turkey's Personal Data Protection Law No. 6698 (KVKK), and only to run Askıda’n.",
         "Donors see recipients as “Verified neighbor”, not by name. Chats never show phone numbers or addresses.",
+        "Donors can choose to give anonymously. Recipients then see “Anonymous donor” instead of a name. The partner organization still knows who gave, for safety.",
         "Verification documents are deleted once the partner organization has decided. You can ask to see, correct or delete your data at any time." ] },
       { id: "respect", icon: "users", title: "Respect and reporting", text: [
         "Be kind. Harassment, discrimination or shaming anyone for needing help is not allowed.",
@@ -141,7 +146,7 @@ window.ASKIDA = {
     { id: "item", group: 1, title: "Item Detail Screen", sub: "Donation Details",
       what: "Full details of one donation: photo, category, distance, condition, pickup and donor. Under the button you see how many requests you have left in this category.",
       why: "Clear details build trust on both sides. The fair-use check from our teacher's feedback runs before a request is sent, so nobody can take more than their share.",
-      try: ["Tap Request Item", "Open the Winter Jacket: Mert already requested it, so the button is locked", "Tap the heart to save the item"] },
+      try: ["Tap Request Item", "Open the Winter Jacket: Mert already requested it, so the button is locked", "Open the Wool Blanket: its donor chose to stay anonymous", "Open Academic Books from Prof. Nurbanu Pekol", "Tap the heart to save the item"] },
     { id: "request", group: 1, title: "Request Item", sub: "Fair-use check",
       what: "Askıda’n checks the monthly rules: the category limit, at most 3 active requests and one request per item. The user also picks a private pickup point.",
       why: "Teacher's feedback: fair distribution and monthly limits. Mehmet's words, “I don't want my neighbours to know I need help”, are why private pickup is on by default.",
@@ -157,7 +162,7 @@ window.ASKIDA = {
     { id: "donate", group: 2, title: "Donation Screen", sub: "Add a Donation",
       what: "Three short steps: photo and details, then condition and pickup, then review and publish.",
       why: "Ayşe wants quick posting. Three short steps with a live preview keep it under a minute.",
-      try: ["Add your own photo, or use the sample photo", "Fill in a title and go through all three steps"] },
+      try: ["Add your own photo, or use the sample photo", "Fill in a title and go through all three steps", "In step 3, turn on Give anonymously: the preview hides your name"] },
     { id: "donated", group: 2, title: "Donation Published", sub: "Matching",
       what: "The donation is live. Askıda’n shows it to verified neighbors nearby, and the donor gets a notification when someone asks for it.",
       why: "Neighborhood matching is the core of our solution: the item goes to someone close by who really needs it.",
