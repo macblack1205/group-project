@@ -180,7 +180,7 @@
   const R = {}, M = {};
 
   R.welcome = () => '<div class="body welcome">' +
-    '<div class="w-top"><div class="w-logo">' + ART.logo("#B67B4C") + '</div><div class="w-name">Askıda’n</div><p class="w-tag">Share, Support,<br>Reduce Waste.</p></div>' +
+    '<div class="w-top"><div class="w-logo">' + ART.logo("#B67B4C") + '</div><div class="w-name">Askıda’n</div><a class="w-tag" href="https://macblack1205.github.io/askidan-showcase/" style="display:block;text-decoration:none" aria-label="Share, Support, Reduce Waste. Open the new Askıda’n showcase">Share, Support,<br>Reduce Waste.</a></div>' +
     '<div class="w-ill">' + ART.welcome() + "</div>" +
     '<div class="w-cta"><button class="btn" data-go="login">Log In</button><button class="btn ghost" data-go="signup">Sign Up</button><button class="link" data-act="guest">Explore as a Guest ' + ic("arrow-r") + "</button></div></div>";
 
